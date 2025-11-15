@@ -1,0 +1,294 @@
+<div class="container_breadcrumbs">
+    <div class="header_breadcrumbs">
+
+        <div class="breadcrumbs"> <span style="color: #0e0e6e;font-weight: 500;">Activities</span> / Customer Visit
+            Report</div>
+        <div class="search-container" style="display: none;">
+            <input type="search" placeholder="Search" style="line-height: 0;">
+        </div>
+    </div>
+</div>
+<div class="container py-4" id="print-section">
+    <form [formGroup]="customerVisitInOutForm" >
+    <div class="row g-3">
+
+        <!-- Customer Dropdown -->
+        <div class="col-12 col-md-3">
+            <label class="form-label fw-bold">Visited By</label>
+            <div>
+                <span style="font-size: 11px; color: darkblue;">{{ this.ResourceNameValue}}-{{
+                    this.ResourceCodeValue}}</span>
+                <!-- <label>{{ this.ResourceUIDValue}}</label> -->
+
+            </div>
+            <!-- <input type="text" class="form-control shadow-sm" formControlName="customer"
+                placeholder="Enter Customer Detail"> -->
+        </div>
+        <div class="col-12 col-md-3">
+            <label class="form-label fw-bold">Date of Visit</label>
+            <input type="date" class="form-control shadow-sm" formControlName="VisitDate"
+                (change)="getVisitCustomerList()">
+        </div>
+
+        <div class="col-12 col-md-3">
+            <label class="form-label fw-bold">Customer</label>
+            <select class="form-select shadow-sm" formControlName="CustomerVisitLogUID" (change)="customerChange()">
+                <option value="0">Select Customer</option>
+                <option *ngFor="let status of CustomerResult" [value]="status.CustomerVisitLogUID">
+                    {{ status.CustomerName }}
+                </option>
+            </select>
+        </div>
+
+        <div class="col-12 col-md-3" *ngIf="this.CustomerResultLength>0">
+            <label class="form-label fw-bold">Division</label>
+            <select class="form-select shadow-sm" formControlName="DivisionUID">
+                <option value="">Select Division</option>
+                <option *ngFor="let status of getDivisionLookupList" [value]="status.DivisionUID">
+                    {{ status.DivisionName }}
+                </option>
+            </select>
+        </div>
+
+
+
+
+
+        <!-- Customer Detail -->
+
+
+
+        <div class="col-12 col-md-3" *ngIf="this.CustomerResultLength>0">
+            <label class="form-label fw-bold">Visit Type</label>
+            <select class="form-select shadow-sm" formControlName="visitType">
+                <option value="0">Select Visit-type</option>
+                <option *ngFor="let status of visitTypeList" [value]="status.visitType">
+                    {{ status.visitType }}
+                </option>
+            </select>
+        </div>
+        <div class="col-12 col-md-3" *ngIf="this.CustomerResultLength>0">
+            <label class="form-label fw-bold">Purpose</label>
+            <input type="text" class="form-control shadow-sm" formControlName="PurposeofVisit"
+                placeholder="Enter Purpose of Visit">
+        </div>
+        <div class="col-12 col-md-3" *ngIf="this.CustomerResultLength>0">
+            <label class="form-label fw-bold">Responsibility</label>
+            <input type="text" class="form-control shadow-sm" formControlName="Responsibility"
+                placeholder="Enter Responsibility">
+        </div>
+        <div class="col-12 col-md-3" *ngIf="this.CustomerResultLength>0">
+            <label class="form-label fw-bold">Other Vertical Business</label>
+            <input type="text" class="form-control shadow-sm" formControlName="OtherVerticalBusiness"
+                placeholder="Enter Other Vertical Business">
+        </div>
+        <div class="mb-1" *ngIf="this.CustomerResultLength>0">
+            <label class="form-label fw-bold">Contact Details</label>
+            <div formArrayName="ContactJson">
+                <div *ngFor="let addr of ContactJson.controls; let i = index" [formGroupName]="i"
+                    class="border p-1 rounded mb-1">
+
+                    <!-- Address Title -->
+                    <span style="font-size: 11px;font-weight: 500;">Contact Details-{{ i + 1 }}</span>
+
+                    <div class="mb-2 row col-lg-12">
+                        <div class="col-lg-3">
+                            <input type="text" class="form-control mb-2" formControlName="PersonMet"
+                                placeholder="PersonMet">
+                        </div>
+                        <div class="col-lg-3">
+                            <input type="text" class="form-control mb-2" formControlName="ContactPersonName"
+                                placeholder="ContactPersonName">
+                        </div>
+                        <div class="col-lg-3">
+                            <input type="text" class="form-control mb-2" formControlName="Designation"
+                                placeholder="Designation">
+                        </div>
+                        <div class="col-lg-3 row">
+                            <div class="col-lg-2">
+                                <button type="button" class="btn btn-outline-primary btn-sm"
+                                    *ngIf="i === ContactJson.length - 1" (click)="addAddress()">+ </button>
+                            </div>
+
+                            <div class="col-lg-2">
+                                <button type="button" class="btn btn-outline-danger btn-sm ml-2"
+                                    *ngIf="ContactJson.length > 1" (click)="removeAddress(i)">- </button>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Buttons -->
+
+                </div>
+            </div>
+        </div>
+        <div class="mb-1" *ngIf="this.CustomerResultLength>0">
+            <label class="form-label fw-bold">Points Discussed</label>
+            <div formArrayName="CustomerVisitDiscussionJson">
+                <div *ngFor="let addr of CustomerVisitDiscussionJson.controls; let i = index" [formGroupName]="i"
+                    class="border p-1 rounded mb-1">
+
+                    <!-- Address Title -->
+                    <!-- <h6 class="fw-bold mb-3">Points Discussed{{ i + 1 }}</h6> -->
+                    <span style="font-size: 11px;font-weight: 500;">Points Discussed-{{ i + 1 }}</span>
+
+                    <div class="mb-2 row col-lg-12">
+
+                        <div class="col-lg-8">
+                            <input type="text" class="form-control mb-2" formControlName="PointDiscussed"
+                                placeholder="Points Discussed">
+                        </div>
+                        <div class="col-lg-2 row">
+                            <div class="col-lg-4">
+                                <button type="button" class="btn btn-outline-primary btn-sm"
+                                    *ngIf="i === CustomerVisitDiscussionJson.length - 1" (click)="addPointDiscussed()">+
+                                </button>
+                            </div>
+
+                            <div class="col-lg-4">
+                                <button type="button" class="btn btn-outline-danger btn-sm"
+                                    *ngIf="CustomerVisitDiscussionJson.length > 1" (click)="removePointDiscussed(i)">-
+                                </button>
+
+                            </div>
+
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Buttons -->
+
+                </div>
+            </div>
+        </div>
+        <div class="mb-1" *ngIf="this.CustomerResultLength>0">
+            <label class="form-label fw-bold">Action Plan & Target Date for Completion(TDC)</label>
+            <div formArrayName="CustomerVisitActionJson">
+                <div *ngFor="let addr of CustomerVisitActionJson.controls; let i = index" [formGroupName]="i"
+                    class="border p-1 rounded mb-1">
+
+                    <!-- Address Title -->
+                    <!-- <h6 class="fw-bold mb-3">Action{{ i + 1 }}</h6> -->
+                    <span style="font-size: 11px;font-weight: 500;">Action-{{ i + 1 }}</span>
+
+                    <div class="mb-2 row col-lg-12">
+
+                        <div class="col-lg-3">
+                            <input type="text" class="form-control mb-2" formControlName="ActionPoint"
+                                placeholder="ActionPoint">
+                        </div>
+                        <div class="col-lg-2">
+                            <input type="date" class="form-control mb-2" formControlName="TargetDate"
+                                placeholder="TargetDate">
+                        </div>
+                        <div class="col-lg-3">
+                            <input type="text" class="form-control mb-2" formControlName="Responsibility"
+                                placeholder="Responsibility">
+                        </div>
+                        <div class="col-lg-2 row">
+                            <div class="col-lg-4">
+                                <button type="button" class="btn btn-outline-primary btn-sm"
+                                    *ngIf="i === CustomerVisitActionJson.length - 1" (click)="addAction()">+ </button>
+                            </div>
+
+                            <div class="col-lg-4">
+                                <button type="button" class="btn btn-outline-danger btn-sm "
+                                    *ngIf="CustomerVisitActionJson.length > 1"
+                                    (click)="removeAction(i,CustomerVisitActionJson)">- </button>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Buttons -->
+
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-12 row" *ngIf="this.CustomerResultLength>0">
+            <div class="col-lg-6">
+                <label class="form-label fw-bold">Next Visit Plan</label>
+                <div>
+                    <div class="row border p-1 rounded mb-1">
+
+
+
+
+                        <div class="mb-2 row col-lg-3">
+                            <label class="form-label fw-bold">Date</label>
+                            <input type="date" class="form-control shadow-sm" formControlName="NextVisitDate"
+                                placeholder="Enter Customer Detail">
+                        </div>
+                        <div class="mb-2 row col-lg-9 " style="margin-left: 4px;">
+                            <label class="form-label fw-bold">Focus Areas</label>
+                            <input type="text" class="form-control shadow-sm" formControlName="FocusArea"
+                                placeholder="Enter Customer Detail">
+                        </div>
+
+
+
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 ml-4">
+                <label class="form-label fw-bold">Additional Remarks</label>
+
+                <div class="col-lg-12">
+                    <textarea class="form-control" formControlName="Remarks" rows="3"></textarea>
+                </div>
+
+            </div>
+
+        </div>
+
+
+    </div>
+    <div class="modal-footer">
+
+
+        <button *ngIf="this.CVRCompletedStatus == false" type="button" class="btn btn-success" (click)="insertCustomerVisit()">Add</button>
+        <button *ngIf="this.CVRCompletedStatus == true" type="button" class="btn btn-success" (click)="updateCustomerVisit()">Update</button>
+            
+    </div>
+
+</form>
+
+</div>
+<!-- <button printSectionId="print-section" ngxPrint>print</button>  -->
+<button printTitle="CustomerVisitReport"  
+	[printStyle]="{h1 : {'color': 'red'}, h2 : {'border': 'solid 1px red'}}"
+	printSectionId="print-section"
+	ngxPrint>print</button>
+
+
+
+
+<div *ngIf="loading" class="spinner-overlay">
+    <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+    </div>
+</div>
+
+<!-- Toast container -->
+<div class="toast-container position-fixed top-0 end-0 p-3">
+    <div class="toast align-items-center text-white bg-success border-0" id="successToast" role="alert">
+        <div class="d-flex">
+            <div class="toast-body">{{ toastMessage }}</div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    </div>
+
+    <div class="toast align-items-center text-white bg-danger border-0" id="errorToast" role="alert">
+        <div class="d-flex">
+            <div class="toast-body">{{ toastMessage }}</div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    </div>
+</div>

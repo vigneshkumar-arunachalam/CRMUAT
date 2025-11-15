@@ -1,0 +1,1410 @@
+<!-- <div>
+  <button class="btn btn-add-corporate" (click)="openProgrammatically()">
+    <i class="fas fa-plus"></i> Add
+  </button>
+</div> -->
+<div class="container_breadcrumbs">
+    <div class="header_breadcrumbs">
+   
+        <div class="breadcrumbs">   <span style="color: #0e0e6e;font-weight: 500;">Master</span> / User Master</div>
+        <div class="search-container" style="display: none;">
+            <input type="search" placeholder="Search" style="line-height: 0;" (search)="onSearchClear($event)"
+             (keyup)="Search($event)" (mouseleave)="Search($event)">
+        </div>
+    </div>
+</div>
+<div class="mt-2">
+
+  <form [formGroup]="listUserMasterForm" class="form-grid">
+    <div class="row col-lg-12" style="padding-left: 4px;">
+
+      <div class="col-lg-4">
+        <ng-select formControlName="resource" [items]="getResourceLookupList" class="form-select"
+        (keyup)="onKeyUp($event)"
+      (keyup.enter)="onContactChangesInput()" (clear)="onClearSelection()"
+        (change)="resourceChange($event)"
+          bindLabel="ResourceName" bindValue="ResourceUID" >
+        </ng-select>
+      </div>
+
+
+      <div class="col-lg-1">
+        <button class="btn btn-add-corporate" (click)="applyList()" title="Apply Filter">
+          Apply
+        </button>
+
+      </div>
+     
+      <div class="col-lg-1" *ngIf="this.menuSummaryDownload==true">
+        <button class="btn btn-add-corporate" (click)="exportToExcel()" title="Excel">
+          Export
+        </button>
+
+      </div>
+      <div class="col-lg-1" *ngIf="this.menuSummaryAdd==true">
+        <button class="btn btn-add-corporate" (click)="openProgrammatically()" title="Add User Master">
+          <i class="fas fa-plus"></i> Add
+        </button>
+
+      </div>
+
+    </div>
+  </form>
+
+
+</div>
+
+<!-- add user master Modal-starts -->
+<div class="modal fade" id="addUserMasterModalx" tabindex="-1" aria-labelledby="myModalLabel" aria-hidden="true"
+  data-bs-backdrop="false">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content shadow-lg border-0 rounded-2">
+      <div class="modal-header bg-primary text-white rounded-top-2">
+        <h5 class="modal-title" id="myModalLabel">Add User Master</h5>
+        <button type="button" class="btn-close btn-close-white" (click)="closeProgrammatically()"></button>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="addUserMasterForm" class="form-grid" (ngSubmit)="insertUser()">
+
+          <!-- Name -->
+          <div class="row ">
+
+            <div class="mb-3 col-lg-6">
+              <label class="form-label">Resource Code <span class="mandatoryFields">*</span></label>
+              <input type="text" class="form-control " formControlName="ResourceCode" placeholder="Enter Resource Code"
+                [ngClass]="{'is-invalid': addUserMasterForm.get('ResourceCode')?.invalid && addUserMasterForm.get('ResourceCode')?.touched}">
+              <!-- Error message -->
+              <div class="invalid-feedback">
+                Resource Code is required
+              </div>
+            </div>
+            <div class="mb-3 col-lg-6">
+              <label class="form-label">Resource Name <span class="mandatoryFields">*</span></label>
+              <input type="text" class="form-control " formControlName="ResourceName" placeholder="Enter Resource Name"
+                [ngClass]="{'is-invalid': addUserMasterForm.get('ResourceName')?.invalid && addUserMasterForm.get('ResourceName')?.touched}">
+              <!-- Error message -->
+              <div class="invalid-feedback">
+                Resource Name is required
+              </div>
+            </div>
+
+
+
+
+          </div>
+
+
+          <!-- Contact -->
+
+          <!-- Mobile & Work Numbers -->
+          <div class="row">
+
+
+
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Designation <span class="mandatoryFields">*</span></label>
+
+              <ng-select formControlName="DesignationUID" [items]="DesignationLookupList" class="form-select"
+                bindLabel="Designation" bindValue="DesignationUID" [ngClass]="{ 'is-invalid': addUserMasterForm.get('DesignationUID')?.invalid &&
+                    addUserMasterForm.get('DesignationUID')?.touched               }">
+              </ng-select>
+
+              <div class="invalid-feedback">
+                Designation is required
+              </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Working Location <span class="mandatoryFields">*</span></label>
+              <ng-select formControlName="WorkingLocationUID" [items]="WorkingLocationLookupList" class="form-select"
+                bindLabel="WorkingLocation" bindValue="WorkingLocationUID" [ngClass]="{'is-invalid': addUserMasterForm.get('WorkingLocationUID')?.invalid &&
+                    addUserMasterForm.get('WorkingLocationUID')?.touched    }">
+              </ng-select>
+              <div
+                *ngIf="addUserMasterForm.get('WorkingLocationUID')?.errors?.['required'] && addUserMasterForm.get('WorkingLocationUID')?.touched"
+                class="invalid-feedback">
+                Working Location is required
+              </div>
+            </div>
+
+
+          </div>
+
+
+          <div class="row">
+
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Contact No <span class="mandatoryFields">*</span></label>
+              <input type="number" class="form-control" formControlName="ContactNo" placeholder="Enter Contact No"
+                [ngClass]="{'is-invalid': addUserMasterForm.get('ContactNo')?.invalid && addUserMasterForm.get('ContactNo')?.touched}">
+              <div class="invalid-feedback">
+                ContactNo is required
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label">EMail ID</label>
+              <input type="email" class="form-control" formControlName="EMailID" placeholder="Enter EMail ID" [ngClass]="{
+      'is-invalid': addUserMasterForm.get('EMailID')?.invalid && addUserMasterForm.get('EMailID')?.touched
+    }">
+
+              <!-- Required message -->
+              <div
+                *ngIf="addUserMasterForm.get('EMailID')?.errors?.['required'] && addUserMasterForm.get('EMailID')?.touched"
+                class="invalid-feedback">
+                EMail ID is required
+              </div>
+
+              <!-- Invalid email format message -->
+              <div
+                *ngIf="addUserMasterForm.get('EMailID')?.errors?.['email'] && addUserMasterForm.get('EMailID')?.touched"
+                class="invalid-feedback">
+                Please enter a valid EMail ID
+              </div>
+            </div>
+
+
+
+          </div>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label">User ID <span class="mandatoryFields">*</span></label>
+              <input type="text" class="form-control" formControlName="UserID" placeholder="Enter Desgination UID"
+                [ngClass]="{'is-invalid': addUserMasterForm.get('UserID')?.invalid && addUserMasterForm.get('UserID')?.touched}">
+              <div class="invalid-feedback">
+                UserID is required
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label">User Password <span class="mandatoryFields">*</span></label>
+              <input type="password" class="form-control" formControlName="UserPassword"
+                placeholder="Enter Desgination UID"
+                [ngClass]="{'is-invalid': addUserMasterForm.get('UserPassword')?.invalid && addUserMasterForm.get('UserPassword')?.touched}">
+              <div class="invalid-feedback">
+                UserPassword is required
+              </div>
+            </div>
+
+          </div>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Division <span class="mandatoryFields">*</span></label>
+
+              <ng-select formControlName="DivisionUID" [items]="getDivisionLookupList" class="form-select"
+                bindLabel="DivisionName" bindValue="DivisionUID" (change)="onDivisionChange($event)"
+                [ngClass]="{'is-invalid': addUserMasterForm.get('DivisionUID')?.invalid && (addUserMasterForm.get('DivisionUID')?.touched || submitted)}">
+              </ng-select>
+
+              <div
+                *ngIf="addUserMasterForm.get('DivisionUID')?.invalid && (addUserMasterForm.get('DivisionUID')?.touched || submitted)"
+                class="text-danger small">
+                Division is required
+              </div>
+
+
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Sub Division <span class="mandatoryFields">*</span></label>
+
+              <ng-select formControlName="SubDivisionUID" [items]="getSubDivisionLookupList" class="form-select"
+                bindLabel="SubDivisionName" bindValue="SubDivisionUID"
+                [ngClass]="{'is-invalid': addUserMasterForm.get('SubDivisionUID')?.invalid && (addUserMasterForm.get('SubDivisionUID')?.touched || submitted)}">
+              </ng-select>
+
+              <div
+                *ngIf="addUserMasterForm.get('SubDivisionUID')?.invalid && (addUserMasterForm.get('SubDivisionUID')?.touched || submitted)"
+                class="text-danger small">
+                Sub Division is required
+              </div>
+            </div>
+
+          </div>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Branch <span class="mandatoryFields">*</span></label>
+
+              <ng-select formControlName="BranchUID" [items]="getBranchLookupList" class="form-select"
+                bindLabel="BranchName" bindValue="BranchUID"
+                [ngClass]="{'is-invalid': addUserMasterForm.get('BranchUID')?.invalid && (addUserMasterForm.get('BranchUID')?.touched || submitted)}">
+              </ng-select>
+
+              <div
+                *ngIf="addUserMasterForm.get('BranchUID')?.invalid && (addUserMasterForm.get('BranchUID')?.touched || submitted)"
+                class="text-danger small">
+                Branch is required
+              </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+
+
+            </div>
+
+
+
+          </div>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Reporting Manager <span class="mandatoryFields">*</span></label>
+
+
+              <ng-select formControlName="ReportingManagerUID" [items]="getSalesOwnerList" class="form-select"
+                bindLabel="ResourceName" bindValue="ResourceUID"
+                [ngClass]="{'is-invalid': addUserMasterForm.get('ReportingManagerUID')?.invalid && (addUserMasterForm.get('ReportingManagerUID')?.touched || submitted)}">
+              </ng-select>
+
+              <div
+                *ngIf="addUserMasterForm.get('ReportingManagerUID')?.invalid && (addUserMasterForm.get('ReportingManagerUID')?.touched || submitted)"
+                class="text-danger small">
+                Sales Owner is required
+              </div>
+
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label">FIC <span class="mandatoryFields">*</span></label>
+
+
+              <ng-select formControlName="FICUID" [items]="getLeadGeneratorList" class="form-select"
+                bindLabel="ResourceName" bindValue="ResourceUID"
+                [ngClass]="{'is-invalid': addUserMasterForm.get('FICUID')?.invalid && (addUserMasterForm.get('FICUID')?.touched || submitted)}">
+              </ng-select>
+
+              <div
+                *ngIf="addUserMasterForm.get('FICUID')?.invalid && (addUserMasterForm.get('FICUID')?.touched || submitted)"
+                class="text-danger small">
+                Lead Generator is required
+              </div>
+            </div>
+
+          </div>
+
+          <div class="row">
+
+            <div class="col-md-6 mb-3 d-flex align-items-center">
+              <div class="col-md-6">
+                <label class="form-label me-2">IsSaleOwner</label>
+              </div>
+              <div class="col-md-6">
+                <input type="checkbox" formControlName="IsSaleOwner">
+              </div>
+
+            </div>
+            <div class="col-md-6 mb-3 d-flex align-items-center">
+
+              <div class="col-md-6">
+                <label class="form-label me-2">IsLeadGenerator</label>
+              </div>
+              <div class="col-md-6">
+                <input type="checkbox" formControlName="IsLeadGenerator">
+              </div>
+            </div>
+
+          </div>
+
+          <div class="row">
+
+            <div class="col-md-6 mb-3 d-flex align-items-center">
+              <div class="col-md-6">
+                <label class="form-label me-2">IsAdmin</label>
+              </div>
+              <div class="col-md-6">
+                <input type="checkbox" formControlName="IsAdmin">
+              </div>
+
+
+            </div>
+            <div class="col-md-6 mb-3 d-flex align-items-center">
+
+              <div class="col-md-6">
+                <label class="form-label me-2">IsReportingHead</label>
+              </div>
+              <div class="col-md-6">
+                <input type="checkbox" formControlName="IsReportingHead">
+              </div>
+            </div>
+          </div>
+          <div class="row">
+
+            <div class="col-md-6 mb-3 d-flex align-items-center">
+
+              <div class="col-md-6">
+                <label class="form-label me-2">IsFIC</label>
+              </div>
+              <div class="col-md-6">
+                <input type="checkbox" formControlName="IsFIC">
+              </div>
+
+            </div>
+            <div class="col-md-6 mb-3 d-flex align-items-center">
+              <div class="col-md-6">
+                <label class="form-label me-2">IsActive</label>
+              </div>
+              <div class="col-md-6">
+                <input type="checkbox" formControlName="IsActive">
+              </div>
+
+            </div>
+          </div>
+
+
+        </form>
+
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" (click)="closeProgrammatically()">Cancel</button>
+        <button type="button" class="btn btn-success" (click)="insertUser()">Add</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- add user master  Modal-end -->
+
+<!-- add user master Modal-starts -->
+<div class="modal fade" id="addUserMasterModal" tabindex="-1" aria-labelledby="myModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-right modal-dialog-centered modal-lg">
+    <div class="modal-content shadow-lg border-0 rounded-2">
+      <div class="modal-header rounded-top-2">
+        <h5 class="modal-title" id="myModalLabel"><span style="color: #264966;">Add User Master</span></h5>
+        <button type="button" class="btn-close btn-close-red" (click)="closeProgrammatically()"></button>
+
+      </div>
+
+
+      <div class="modal-body">
+
+        <form [formGroup]="addUserMasterForm" class="form-grid" (ngSubmit)="insertUser()">
+
+          <!-- Name -->
+          <div class="row ">
+
+            <div class="mb-3 col-lg-6">
+              <label class="form-label" style="font-weight: 500;color:#264966">Resource Code <span
+                  class="mandatoryFields">*</span></label>
+              <input type="text" class="form-control " formControlName="ResourceCode" placeholder="Enter Resource Code"
+                [ngClass]="{'is-invalid': addUserMasterForm.get('ResourceCode')?.invalid && addUserMasterForm.get('ResourceCode')?.touched}">
+              <!-- Error message -->
+              <div class="invalid-feedback">
+                Resource Code is required
+              </div>
+            </div>
+            <div class="mb-3 col-lg-6">
+              <label class="form-label" style="font-weight: 500;color:#264966">Resource Name <span
+                  class="mandatoryFields">*</span></label>
+              <input type="text" class="form-control " formControlName="ResourceName" placeholder="Enter Resource Name"
+                [ngClass]="{'is-invalid': addUserMasterForm.get('ResourceName')?.invalid && addUserMasterForm.get('ResourceName')?.touched}">
+              <!-- Error message -->
+              <div class="invalid-feedback">
+                Resource Name is required
+              </div>
+            </div>
+
+
+
+
+          </div>
+
+
+          <!-- Contact -->
+
+          <!-- Mobile & Work Numbers -->
+          <div class="row">
+
+
+
+            <div class="col-md-6 mb-3">
+              <label class="form-label" style="font-weight: 500;color:#264966">Designation <span
+                  class="mandatoryFields">*</span></label>
+
+              <ng-select formControlName="DesignationUID" [items]="DesignationLookupList" class="form-select"
+                bindLabel="Designation" bindValue="DesignationUID" [ngClass]="{ 'is-invalid': addUserMasterForm.get('DesignationUID')?.invalid &&
+                    addUserMasterForm.get('DesignationUID')?.touched               }">
+              </ng-select>
+
+              <div class="invalid-feedback">
+                Designation is required
+              </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label class="form-label" style="font-weight: 500;color:#264966">Working Location <span
+                  class="mandatoryFields">*</span></label>
+
+              <ng-select formControlName="WorkingLocationUID" [items]="WorkingLocationLookupList" class="form-select"
+                bindLabel="WorkingLocation" bindValue="WorkingLocationUID" [ngClass]="{'is-invalid': addUserMasterForm.get('WorkingLocationUID')?.invalid &&
+                    addUserMasterForm.get('WorkingLocationUID')?.touched    }">
+              </ng-select>
+
+
+              <div
+                *ngIf="addUserMasterForm.get('WorkingLocationUID')?.errors?.['required'] && addUserMasterForm.get('WorkingLocationUID')?.touched"
+                class="invalid-feedback">
+                Working Location is required
+              </div>
+            </div>
+
+
+          </div>
+
+
+          <div class="row">
+
+            <div class="col-md-6 mb-3">
+              <label class="form-label" style="font-weight: 500;color:#264966">Contact No <span
+                  class="mandatoryFields">*</span></label>
+              <input type="number" class="form-control" formControlName="ContactNo" placeholder="Enter Contact No"
+                [ngClass]="{'is-invalid': addUserMasterForm.get('ContactNo')?.invalid && addUserMasterForm.get('ContactNo')?.touched}">
+              <div class="invalid-feedback">
+                ContactNo is required
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label" style="font-weight: 500;color:#264966">EMail ID</label>
+              <input type="email" class="form-control" formControlName="EMailID" placeholder="Enter EMail ID" [ngClass]="{
+      'is-invalid': addUserMasterForm.get('EMailID')?.invalid && addUserMasterForm.get('EMailID')?.touched
+    }">
+
+              <!-- Required message -->
+              <div
+                *ngIf="addUserMasterForm.get('EMailID')?.errors?.['required'] && addUserMasterForm.get('EMailID')?.touched"
+                class="invalid-feedback">
+                EMail ID is required
+              </div>
+
+              <!-- Invalid email format message -->
+              <div
+                *ngIf="addUserMasterForm.get('EMailID')?.errors?.['email'] && addUserMasterForm.get('EMailID')?.touched"
+                class="invalid-feedback">
+                Please enter a valid EMail ID
+              </div>
+            </div>
+
+
+
+          </div>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label" style="font-weight: 500;color:#264966">User ID <span
+                  class="mandatoryFields">*</span></label>
+              <input type="text" class="form-control" formControlName="UserID" placeholder="Enter Desgination UID"
+                [ngClass]="{'is-invalid': addUserMasterForm.get('UserID')?.invalid && addUserMasterForm.get('UserID')?.touched}">
+              <div class="invalid-feedback">
+                UserID is required
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label" style="font-weight: 500;color:#264966">User Password <span
+                  class="mandatoryFields">*</span></label>
+              <input type="password" class="form-control" formControlName="UserPassword"
+                placeholder="Enter Desgination UID"
+                [ngClass]="{'is-invalid': addUserMasterForm.get('UserPassword')?.invalid && addUserMasterForm.get('UserPassword')?.touched}">
+              <div class="invalid-feedback">
+                UserPassword is required
+              </div>
+            </div>
+
+          </div>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label" style="font-weight: 500;color:#264966">Division <span
+                  class="mandatoryFields">*</span></label>
+
+              <ng-select formControlName="DivisionUID" [items]="getDivisionLookupList" class="form-select"
+                bindLabel="DivisionName" bindValue="DivisionUID" (change)="onDivisionChange($event)"
+                [ngClass]="{'is-invalid': addUserMasterForm.get('DivisionUID')?.invalid && (addUserMasterForm.get('DivisionUID')?.touched || submitted)}">
+              </ng-select>
+
+              <div
+                *ngIf="addUserMasterForm.get('DivisionUID')?.invalid && (addUserMasterForm.get('DivisionUID')?.touched || submitted)"
+                class="text-danger small">
+                Division is required
+              </div>
+
+
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label" style="font-weight: 500;color:#264966">Sub Division <span
+                  class="mandatoryFields">*</span></label>
+
+              <ng-select formControlName="SubDivisionUID" [items]="getSubDivisionLookupList" class="form-select"
+                bindLabel="SubDivisionName" bindValue="SubDivisionUID"
+                [ngClass]="{'is-invalid': addUserMasterForm.get('SubDivisionUID')?.invalid && (addUserMasterForm.get('SubDivisionUID')?.touched || submitted)}">
+              </ng-select>
+
+              <div
+                *ngIf="addUserMasterForm.get('SubDivisionUID')?.invalid && (addUserMasterForm.get('SubDivisionUID')?.touched || submitted)"
+                class="text-danger small">
+                Sub Division is required
+              </div>
+            </div>
+
+          </div>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label" style="font-weight: 500;color:#264966">Branch <span
+                  class="mandatoryFields">*</span></label>
+
+              <ng-select formControlName="BranchUID" [items]="getBranchLookupList" class="form-select"
+                bindLabel="BranchName" bindValue="BranchUID"
+                [ngClass]="{'is-invalid': addUserMasterForm.get('BranchUID')?.invalid && (addUserMasterForm.get('BranchUID')?.touched || submitted)}">
+              </ng-select>
+
+              <div
+                *ngIf="addUserMasterForm.get('BranchUID')?.invalid && (addUserMasterForm.get('BranchUID')?.touched || submitted)"
+                class="text-danger small">
+                Branch is required
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label" style="font-weight: 500;color:#264966">Reporting Manager <span
+                  class="mandatoryFields">*</span></label>
+
+
+              <ng-select formControlName="ReportingManagerUID" [items]="getSalesOwnerList" class="form-select"
+                bindLabel="ResourceName" bindValue="ResourceUID"
+                [ngClass]="{'is-invalid': addUserMasterForm.get('ReportingManagerUID')?.invalid && (addUserMasterForm.get('ReportingManagerUID')?.touched || submitted)}">
+              </ng-select>
+
+              <div
+                *ngIf="addUserMasterForm.get('ReportingManagerUID')?.invalid && (addUserMasterForm.get('ReportingManagerUID')?.touched || submitted)"
+                class="text-danger small">
+                Sales Owner is required
+              </div>
+
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label" style="font-weight: 500;color:#264966">FIC <span
+                  class="mandatoryFields">*</span></label>
+
+
+              <ng-select formControlName="FICUID" [items]="getLeadGeneratorList" class="form-select"
+                bindLabel="ResourceName" bindValue="ResourceUID"
+                [ngClass]="{'is-invalid': addUserMasterForm.get('FICUID')?.invalid && (addUserMasterForm.get('FICUID')?.touched || submitted)}">
+              </ng-select>
+
+              <div
+                *ngIf="addUserMasterForm.get('FICUID')?.invalid && (addUserMasterForm.get('FICUID')?.touched || submitted)"
+                class="text-danger small">
+                Lead Generator is required
+              </div>
+            </div>
+
+          </div>
+
+          <div class="row">
+
+            <div class="col-md-6 mb-3 d-flex align-items-center">
+              <div class="col-md-6">
+                <label class="form-label me-2" style="font-weight: 500;color:#264966">Sales Owner</label>
+              </div>
+              <div class="col-md-6">
+                <input type="checkbox" formControlName="IsSaleOwner">
+              </div>
+
+            </div>
+            <div class="col-md-6 mb-3 d-flex align-items-center">
+
+              <div class="col-md-6">
+                <label class="form-label me-2" style="font-weight: 500;color:#264966">Lead Generator</label>
+              </div>
+              <div class="col-md-6">
+                <input type="checkbox" formControlName="IsLeadGenerator">
+              </div>
+            </div>
+
+          </div>
+
+          <div class="row">
+
+            <div class="col-md-6 mb-3 d-flex align-items-center">
+              <div class="col-md-6">
+                <label class="form-label me-2" style="font-weight: 500;color:#264966">Admin</label>
+              </div>
+              <div class="col-md-6">
+                <input type="checkbox" formControlName="IsAdmin">
+              </div>
+
+
+            </div>
+            <div class="col-md-6 mb-3 d-flex align-items-center">
+
+              <div class="col-md-6">
+                <label class="form-label me-2" style="font-weight: 500;color:#264966">Reporting Head</label>
+              </div>
+              <div class="col-md-6">
+                <input type="checkbox" formControlName="IsReportingHead">
+              </div>
+            </div>
+          </div>
+          <div class="row">
+
+            <div class="col-md-6 mb-3 d-flex align-items-center">
+
+              <div class="col-md-6">
+                <label class="form-label me-2" style="font-weight: 500;color:#264966">FIC</label>
+              </div>
+              <div class="col-md-6">
+                <input type="checkbox" formControlName="IsFIC">
+              </div>
+
+            </div>
+            <div class="col-md-6 mb-3 d-flex align-items-center">
+              <div class="col-md-6">
+                <label class="form-label me-2" style="font-weight: 500;color:#264966">Active</label>
+              </div>
+              <div class="col-md-6">
+                <input type="checkbox" formControlName="IsActive">
+              </div>
+
+            </div>
+          </div>
+        
+        </form>
+
+      </div>
+      <div class="modal-footer">
+
+        <button type="button" class="btn btn-outline-secondary" (click)="closeProgrammatically()">Cancel</button>
+        <button type="button" class="btn btn-success" (click)="insertUser()">Add</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- add user master Modal-end -->
+
+<!-- add user master Modal-starts -->
+<div class="modal fade" id="updateUserMasterModalx" tabindex="-1" aria-labelledby="myModalLabel" aria-hidden="true"
+  data-bs-backdrop="false">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content shadow-lg border-0 rounded-2">
+      <div class="modal-header bg-primary text-white rounded-top-2">
+        <h5 class="modal-title" id="myModalLabel">Update User Master</h5>
+        <button type="button" class="btn-close btn-close-white" (click)="closeProgrammatically()"></button>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="updateUserMasterForm" class="form-grid">
+
+          <!-- Name -->
+          <div class="row ">
+
+            <div class="mb-3 col-lg-6">
+              <label class="form-label" style="font-weight: 500;color:#264966">Resource Code <span
+                  class="mandatoryFields">*</span></label>
+              <input type="text" class="form-control " formControlName="ResourceCode" placeholder="Enter Resource Code"
+                [ngClass]="{'is-invalid': addUserMasterForm.get('ResourceCode')?.invalid && addUserMasterForm.get('ResourceCode')?.touched}">
+              <!-- Error message -->
+              <div class="invalid-feedback">
+                Resource Code is required
+              </div>
+            </div>
+            <div class="mb-3 col-lg-6">
+              <label class="form-label" style="font-weight: 500;color:#264966">Resource Name <span
+                  class="mandatoryFields">*</span></label>
+              <input type="text" class="form-control " formControlName="ResourceName" placeholder="Enter Resource Name"
+                [ngClass]="{'is-invalid': addUserMasterForm.get('ResourceName')?.invalid && addUserMasterForm.get('ResourceName')?.touched}">
+              <!-- Error message -->
+              <div class="invalid-feedback">
+                Resource Name is required
+              </div>
+            </div>
+
+
+
+
+
+
+          </div>
+
+
+          <!-- Contact -->
+
+          <!-- Mobile & Work Numbers -->
+          <div class="row">
+
+
+
+            <div class="col-md-6 mb-3">
+              <label class="form-label" style="font-weight: 500;color:#264966">Designation <span
+                  class="mandatoryFields">*</span></label>
+
+              <ng-select formControlName="DesignationUID" [items]="DesignationLookupList" class="form-select"
+                bindLabel="Designation" bindValue="DesignationUID" [ngClass]="{
+      'is-invalid': updateUserMasterForm.get('DesignationUID')?.invalid &&
+                    updateUserMasterForm.get('DesignationUID')?.touched
+    }">
+              </ng-select>
+
+              <div class="invalid-feedback">
+                Designation is required
+              </div>
+            </div>
+
+
+            <div class="col-md-6 mb-3">
+              <label class="form-label" style="font-weight: 500;color:#264966">Working Location <span
+                  class="mandatoryFields">*</span></label>
+
+              <!-- <select class="form-select" formControlName="WorkingLocationUID"
+                                [ngClass]="{'is-invalid': updateUserMasterForm.get('WorkingLocationUID')?.invalid && (updateUserMasterForm.get('WorkingLocationUID')?.touched || submitted)}">
+                                <option value="">-- Select Working Location--</option>
+                                <option *ngFor="let status of WorkingLocationLookupList"
+                                    [value]="status.WorkingLocationUID">
+                                    {{ status.WorkingLocation }}
+                                </option>
+
+                            </select> -->
+              <ng-select formControlName="WorkingLocationUID" [items]="WorkingLocationLookupList" class="form-select"
+                bindLabel="WorkingLocation" bindValue="WorkingLocationUID" [ngClass]="{'is-invalid': updateUserMasterForm.get('DesignationUID')?.invalid &&
+                    updateUserMasterForm.get('DesignationUID')?.touched    }">
+              </ng-select>
+
+
+            </div>
+
+
+          </div>
+
+
+          <div class="row">
+
+            <div class="col-md-6 mb-3">
+              <label class="form-label" style="font-weight: 500;color:#264966">Contact No <span
+                  class="mandatoryFields">*</span></label>
+              <input type="number" class="form-control" formControlName="ContactNo" placeholder="Enter Contact No"
+                [ngClass]="{'is-invalid': addUserMasterForm.get('ContactNo')?.invalid && addUserMasterForm.get('ContactNo')?.touched}">
+              <div class="invalid-feedback">
+                ContactNo is required
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label" style="font-weight: 500;color:#264966">EMail ID </label>
+              <input type="email" class="form-control" formControlName="EMailID" placeholder="Enter EMail ID" [ngClass]="{
+      'is-invalid': addUserMasterForm.get('EMailID')?.invalid && addUserMasterForm.get('EMailID')?.touched
+    }">
+
+              <!-- Required message -->
+              <div
+                *ngIf="addUserMasterForm.get('EMailID')?.errors?.['required'] && addUserMasterForm.get('EMailID')?.touched"
+                class="invalid-feedback">
+                EMail ID is required
+              </div>
+
+              <!-- Invalid email format message -->
+              <div
+                *ngIf="addUserMasterForm.get('EMailID')?.errors?.['email'] && addUserMasterForm.get('EMailID')?.touched"
+                class="invalid-feedback">
+                Please enter a valid EMail ID
+              </div>
+            </div>
+
+
+
+          </div>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label" style="font-weight: 500;color:#264966">User ID <span
+                  class="mandatoryFields">*</span></label>
+              <input type="text" class="form-control" formControlName="UserID" placeholder="Enter Desgination UID"
+                [ngClass]="{'is-invalid': addUserMasterForm.get('UserID')?.invalid && addUserMasterForm.get('UserID')?.touched}">
+              <div class="invalid-feedback">
+                UserID is required
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label" style="font-weight: 500;color:#264966">User Password <span
+                  class="mandatoryFields">*</span></label>
+              <input type="password" class="form-control" formControlName="UserPassword"
+                placeholder="Enter Desgination UID"
+                [ngClass]="{'is-invalid': addUserMasterForm.get('UserPassword')?.invalid && addUserMasterForm.get('UserPassword')?.touched}">
+              <div class="invalid-feedback">
+                UserPassword is required
+              </div>
+            </div>
+
+          </div>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label" style="font-weight: 500;color:#264966">Division <span
+                  class="mandatoryFields">*</span></label>
+
+              <ng-select formControlName="DivisionUID" [items]="getDivisionLookupList" class="form-select"
+                bindLabel="DivisionName" bindValue="DivisionUID" (change)="onDivisionChange($event)"
+                [ngClass]="{'is-invalid': updateUserMasterForm.get('DivisionUID')?.invalid && (updateUserMasterForm.get('DivisionUID')?.touched || submitted)}">
+              </ng-select>
+
+              <div
+                *ngIf="updateUserMasterForm.get('DivisionUID')?.invalid && (updateUserMasterForm.get('DivisionUID')?.touched || submitted)"
+                class="text-danger small">
+                Division is required
+              </div>
+
+
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label" style="font-weight: 500;color:#264966">Sub Division <span
+                  class="mandatoryFields">*</span></label>
+
+              <ng-select formControlName="SubDivisionUID" [items]="getSubDivisionLookupList" class="form-select"
+                bindLabel="SubDivisionName" bindValue="SubDivisionUID"
+                [ngClass]="{'is-invalid': updateUserMasterForm.get('SubDivisionUID')?.invalid && (updateUserMasterForm.get('SubDivisionUID')?.touched || submitted)}">
+              </ng-select>
+
+              <div
+                *ngIf="updateUserMasterForm.get('SubDivisionUID')?.invalid && (updateUserMasterForm.get('SubDivisionUID')?.touched || submitted)"
+                class="text-danger small">
+                Sub Division is required
+              </div>
+            </div>
+
+          </div>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label" style="font-weight: 500;color:#264966">Branch <span
+                  class="mandatoryFields">*</span></label>
+
+              <ng-select formControlName="BranchUID" [items]="getBranchLookupList" class="form-select"
+                bindLabel="BranchName" bindValue="BranchUID"
+                [ngClass]="{'is-invalid': updateUserMasterForm.get('BranchUID')?.invalid && (updateUserMasterForm.get('BranchUID')?.touched || submitted)}">
+              </ng-select>
+
+              <div
+                *ngIf="updateUserMasterForm.get('BranchUID')?.invalid && (updateUserMasterForm.get('BranchUID')?.touched || submitted)"
+                class="text-danger small">
+                Branch is required
+              </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+
+
+            </div>
+
+
+
+          </div>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label" style="font-weight: 500;color:#264966">Reporting Manager <span
+                  class="mandatoryFields">*</span></label>
+
+
+              <ng-select formControlName="ReportingManagerUID" [items]="getSalesOwnerList" class="form-select"
+                bindLabel="ResourceName" bindValue="ResourceUID"
+                [ngClass]="{'is-invalid': updateUserMasterForm.get('ReportingManagerUID')?.invalid && (updateUserMasterForm.get('ReportingManagerUID')?.touched || submitted)}">
+              </ng-select>
+
+              <div
+                *ngIf="updateUserMasterForm.get('ReportingManagerUID')?.invalid && (updateUserMasterForm.get('ReportingManagerUID')?.touched || submitted)"
+                class="text-danger small">
+                Sales Owner is required
+              </div>
+
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label" style="font-weight: 500;color:#264966">FIC <span
+                  class="mandatoryFields">*</span></label>
+
+
+              <ng-select formControlName="FICUID" [items]="getLeadGeneratorList" class="form-select"
+                bindLabel="ResourceName" bindValue="ResourceUID"
+                [ngClass]="{'is-invalid': updateUserMasterForm.get('FICUID')?.invalid && (updateUserMasterForm.get('FICUID')?.touched || submitted)}">
+              </ng-select>
+
+              <div
+                *ngIf="updateUserMasterForm.get('FICUID')?.invalid && (updateUserMasterForm.get('FICUID')?.touched || submitted)"
+                class="text-danger small">
+                Lead Generator is required
+              </div>
+            </div>
+
+          </div>
+
+          <div class="row">
+
+            <div class="col-md-6 mb-3 d-flex align-items-center">
+
+              <div class="col-md-6">
+                <label class="form-label me-2" style="font-weight: 500;color:#264966">IsSaleOwner</label>
+              </div>
+              <div class="col-md-6">
+                <input type="checkbox" formControlName="IsSaleOwner">
+              </div>
+            </div>
+
+
+            <div class="col-md-6 mb-3 d-flex align-items-center">
+
+              <div class="col-md-6">
+                <label class="form-label me-2" style="font-weight: 500;color:#264966">IsLeadGenerator</label>
+              </div>
+              <div class="col-md-6">
+                <input type="checkbox" formControlName="IsLeadGenerator">
+              </div>
+            </div>
+
+          </div>
+
+          <div class="row">
+
+            <div class="col-md-6 mb-3 d-flex align-items-center">
+
+              <div class="col-md-6">
+                <label class="form-label me-2" style="font-weight: 500;color:#264966">IsAdmin</label>
+              </div>
+              <div class="col-md-6">
+                <input type="checkbox" formControlName="IsAdmin">
+              </div>
+            </div>
+            <div class="col-md-6 mb-3 d-flex align-items-center">
+
+              <div class="col-md-6">
+                <label class="form-label me-2" style="font-weight: 500;color:#264966">IsReportingHead</label>
+              </div>
+              <div class="col-md-6">
+                <input type="checkbox" formControlName="IsReportingHead">
+              </div>
+            </div>
+          </div>
+          <div class="row">
+
+            <div class="col-md-6 mb-3 d-flex align-items-center">
+
+              <div class="col-md-6">
+                <label class="form-label me-2" style="font-weight: 500;color:#264966">IsFIC</label>
+              </div>
+              <div class="col-md-6">
+                <input type="checkbox" formControlName="IsFIC">
+              </div>
+            </div>
+            <div class="col-md-6 mb-3 d-flex align-items-center">
+
+              <div class="col-md-6">
+                <label class="form-label me-2" style="font-weight: 500;color:#264966">IsReportingHead</label>
+              </div>
+              <div class="col-md-6">
+                <input type="checkbox" formControlName="IsReportingHead">
+              </div>
+            </div>
+          </div>
+
+
+          <div class="row">
+
+            <div class="col-md-6 mb-3 d-flex align-items-center">
+
+              <div class="col-md-6">
+                <label class="form-label me-2" style="font-weight: 500;color:#264966">IsActive</label>
+              </div>
+              <div class="col-md-6">
+                <input type="checkbox" formControlName="IsActive">
+              </div>
+
+            </div>
+
+            <!-- <ng-select [items]="cities" bindLabel="name" bindValue="id" placeholder="Select city"
+                            [(ngModel)]="selectedCity" [searchable]="true">
+                        </ng-select>
+
+                        <p>Selected City ID: {{ selectedCity }}</p> -->
+
+
+
+
+          </div>
+
+
+
+
+
+
+
+
+        </form>
+
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" (click)="closeProgrammatically()">Cancel</button>
+        <button type="button" class="btn btn-success" (click)="updateUser()">Update</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- edit user master  Modal-end -->
+<!-- edit user master Modal-starts -->
+<div class="modal fade" id="updateUserMasterModal" tabindex="-1" aria-labelledby="myModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-right modal-dialog-centered modal-lg">
+    <div class="modal-content shadow-lg border-0 rounded-2">
+      <div class="modal-header rounded-top-2">
+        <h5 class="modal-title" id="myModalLabel"><span style="color: #264966;">Update User Master</span></h5>
+        <button type="button" class="btn-close btn-close-red" (click)="closeProgrammatically()"></button>
+
+      </div>
+
+
+      <div class="modal-body">
+
+        <form [formGroup]="updateUserMasterForm" class="form-grid">
+
+          <!-- Name -->
+          <div class="row ">
+
+            <div class="mb-3 col-lg-6">
+              <label class="form-label" style="font-weight: 500;color:#264966">Resource Code <span
+                  class="mandatoryFields">*</span></label>
+              <input type="text" class="form-control " formControlName="ResourceCode" placeholder="Enter Resource Code"
+                [ngClass]="{'is-invalid': addUserMasterForm.get('ResourceCode')?.invalid && addUserMasterForm.get('ResourceCode')?.touched}">
+              <!-- Error message -->
+              <div class="invalid-feedback">
+                Resource Code is required
+              </div>
+            </div>
+            <div class="mb-3 col-lg-6">
+              <label class="form-label" style="font-weight: 500;color:#264966">Resource Name <span
+                  class="mandatoryFields">*</span></label>
+              <input type="text" class="form-control " formControlName="ResourceName" placeholder="Enter Resource Name"
+                [ngClass]="{'is-invalid': addUserMasterForm.get('ResourceName')?.invalid && addUserMasterForm.get('ResourceName')?.touched}">
+              <!-- Error message -->
+              <div class="invalid-feedback">
+                Resource Name is required
+              </div>
+            </div>
+          </div>
+          <!-- Contact -->
+
+          <!-- Mobile & Work Numbers -->
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label" style="font-weight: 500;color:#264966">Designation <span
+                  class="mandatoryFields">*</span></label>
+
+              <ng-select formControlName="DesignationUID" [items]="DesignationLookupList" class="form-select"
+                bindLabel="Designation" bindValue="DesignationUID" [ngClass]="{
+      'is-invalid': updateUserMasterForm.get('DesignationUID')?.invalid &&
+                    updateUserMasterForm.get('DesignationUID')?.touched
+    }">
+              </ng-select>
+
+              <div class="invalid-feedback">
+                Designation is required
+              </div>
+            </div>
+
+
+            <div class="col-md-6 mb-3">
+              <label class="form-label" style="font-weight: 500;color:#264966">Working Location <span
+                  class="mandatoryFields">*</span></label>
+              <ng-select formControlName="WorkingLocationUID" [items]="WorkingLocationLookupList" class="form-select"
+                bindLabel="WorkingLocation" bindValue="WorkingLocationUID" [ngClass]="{'is-invalid': updateUserMasterForm.get('DesignationUID')?.invalid &&
+                    updateUserMasterForm.get('DesignationUID')?.touched    }">
+              </ng-select>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label" style="font-weight: 500;color:#264966">Contact No <span
+                  class="mandatoryFields">*</span></label>
+              <input type="number" class="form-control" formControlName="ContactNo" placeholder="Enter Contact No"
+                [ngClass]="{'is-invalid': addUserMasterForm.get('ContactNo')?.invalid && addUserMasterForm.get('ContactNo')?.touched}">
+              <div class="invalid-feedback">
+                ContactNo is required
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label" style="font-weight: 500;color:#264966">EMail ID </label>
+              <input type="email" class="form-control" formControlName="EMailID" placeholder="Enter EMail ID" [ngClass]="{
+      'is-invalid': addUserMasterForm.get('EMailID')?.invalid && addUserMasterForm.get('EMailID')?.touched
+    }">
+
+              <!-- Required message -->
+              <div
+                *ngIf="addUserMasterForm.get('EMailID')?.errors?.['required'] && addUserMasterForm.get('EMailID')?.touched"
+                class="invalid-feedback">
+                EMail ID is required
+              </div>
+
+              <!-- Invalid email format message -->
+              <div
+                *ngIf="addUserMasterForm.get('EMailID')?.errors?.['email'] && addUserMasterForm.get('EMailID')?.touched"
+                class="invalid-feedback">
+                Please enter a valid EMail ID
+              </div>
+            </div>
+
+
+
+          </div>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label" style="font-weight: 500;color:#264966">User ID <span
+                  class="mandatoryFields">*</span></label>
+              <input type="text" class="form-control" formControlName="UserID" placeholder="Enter Desgination UID"
+                [ngClass]="{'is-invalid': addUserMasterForm.get('UserID')?.invalid && addUserMasterForm.get('UserID')?.touched}">
+              <div class="invalid-feedback">
+                UserID is required
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label" style="font-weight: 500;color:#264966">User Password <span
+                  class="mandatoryFields">*</span></label>
+              <input type="password" class="form-control" formControlName="UserPassword"
+                placeholder="Enter Desgination UID"
+                [ngClass]="{'is-invalid': addUserMasterForm.get('UserPassword')?.invalid && addUserMasterForm.get('UserPassword')?.touched}">
+              <div class="invalid-feedback">
+                UserPassword is required
+              </div>
+            </div>
+
+          </div>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label" style="font-weight: 500;color:#264966">Division <span
+                  class="mandatoryFields">*</span></label>
+
+              <ng-select formControlName="DivisionUID" [items]="getDivisionLookupList" class="form-select"
+                bindLabel="DivisionName" bindValue="DivisionUID" (change)="onDivisionChange($event)"
+                [ngClass]="{'is-invalid': updateUserMasterForm.get('DivisionUID')?.invalid && (updateUserMasterForm.get('DivisionUID')?.touched || submitted)}">
+              </ng-select>
+
+              <div
+                *ngIf="updateUserMasterForm.get('DivisionUID')?.invalid && (updateUserMasterForm.get('DivisionUID')?.touched || submitted)"
+                class="text-danger small">
+                Division is required
+              </div>
+
+
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label" style="font-weight: 500;color:#264966">Sub Division <span
+                  class="mandatoryFields">*</span></label>
+
+              <ng-select formControlName="SubDivisionUID" [items]="getSubDivisionLookupList" class="form-select"
+                bindLabel="SubDivisionName" bindValue="SubDivisionUID"
+                [ngClass]="{'is-invalid': updateUserMasterForm.get('SubDivisionUID')?.invalid && (updateUserMasterForm.get('SubDivisionUID')?.touched || submitted)}">
+              </ng-select>
+
+              <div
+                *ngIf="updateUserMasterForm.get('SubDivisionUID')?.invalid && (updateUserMasterForm.get('SubDivisionUID')?.touched || submitted)"
+                class="text-danger small">
+                Sub Division is required
+              </div>
+            </div>
+
+          </div>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label" style="font-weight: 500;color:#264966">Branch <span
+                  class="mandatoryFields">*</span></label>
+
+              <ng-select formControlName="BranchUID" [items]="getBranchLookupList" class="form-select"
+                bindLabel="BranchName" bindValue="BranchUID"
+                [ngClass]="{'is-invalid': updateUserMasterForm.get('BranchUID')?.invalid && (updateUserMasterForm.get('BranchUID')?.touched || submitted)}">
+              </ng-select>
+
+              <div
+                *ngIf="updateUserMasterForm.get('BranchUID')?.invalid && (updateUserMasterForm.get('BranchUID')?.touched || submitted)"
+                class="text-danger small">
+                Branch is required
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label" style="font-weight: 500;color:#264966">Reporting Manager <span
+                  class="mandatoryFields">*</span></label>
+
+
+              <ng-select formControlName="ReportingManagerUID" [items]="getSalesOwnerList" class="form-select"
+                bindLabel="ResourceName" bindValue="ResourceUID"
+                [ngClass]="{'is-invalid': updateUserMasterForm.get('ReportingManagerUID')?.invalid && (updateUserMasterForm.get('ReportingManagerUID')?.touched || submitted)}">
+              </ng-select>
+
+              <div
+                *ngIf="updateUserMasterForm.get('ReportingManagerUID')?.invalid && (updateUserMasterForm.get('ReportingManagerUID')?.touched || submitted)"
+                class="text-danger small">
+                Sales Owner is required
+              </div>
+
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label" style="font-weight: 500;color:#264966">FIC <span
+                  class="mandatoryFields">*</span></label>
+
+
+              <ng-select formControlName="FICUID" [items]="getLeadGeneratorList" class="form-select"
+                bindLabel="ResourceName" bindValue="ResourceUID"
+                [ngClass]="{'is-invalid': updateUserMasterForm.get('FICUID')?.invalid && (updateUserMasterForm.get('FICUID')?.touched || submitted)}">
+              </ng-select>
+
+              <div
+                *ngIf="updateUserMasterForm.get('FICUID')?.invalid && (updateUserMasterForm.get('FICUID')?.touched || submitted)"
+                class="text-danger small">
+                Lead Generator is required
+              </div>
+            </div>
+
+          </div>
+
+          <div class="row">
+
+            <div class="col-md-6 mb-3 d-flex align-items-center">
+
+              <div class="col-md-6">
+                <label class="form-label me-2" style="font-weight: 500;color:#264966">Sales Owner</label>
+              </div>
+              <div class="col-md-6">
+                <input type="checkbox" formControlName="IsSaleOwner">
+              </div>
+            </div>
+
+
+            <div class="col-md-6 mb-3 d-flex align-items-center">
+
+              <div class="col-md-6">
+                <label class="form-label me-2" style="font-weight: 500;color:#264966">Lead Generator</label>
+              </div>
+              <div class="col-md-6">
+                <input type="checkbox" formControlName="IsLeadGenerator">
+              </div>
+            </div>
+
+          </div>
+
+          <div class="row">
+
+            <div class="col-md-6 mb-3 d-flex align-items-center">
+
+              <div class="col-md-6">
+                <label class="form-label me-2" style="font-weight: 500;color:#264966">Admin</label>
+              </div>
+              <div class="col-md-6">
+                <input type="checkbox" formControlName="IsAdmin">
+              </div>
+            </div>
+            <div class="col-md-6 mb-3 d-flex align-items-center">
+
+              <div class="col-md-6">
+                <label class="form-label me-2" style="font-weight: 500;color:#264966">Reporting Head</label>
+              </div>
+              <div class="col-md-6">
+                <input type="checkbox" formControlName="IsReportingHead">
+              </div>
+            </div>
+          </div>
+          <div class="row">
+
+            <div class="col-md-6 mb-3 d-flex align-items-center">
+
+              <div class="col-md-6">
+                <label class="form-label me-2" style="font-weight: 500;color:#264966">FIC</label>
+              </div>
+              <div class="col-md-6">
+                <input type="checkbox" formControlName="IsFIC">
+              </div>
+            </div>
+            <div class="col-md-6 mb-3 d-flex align-items-center">
+
+              <div class="col-md-6">
+                <label class="form-label me-2" style="font-weight: 500;color:#264966">Active</label>
+              </div>
+              <div class="col-md-6">
+                <input type="checkbox" formControlName="IsActive">
+              </div>
+            </div>
+          </div>
+
+
+         
+        </form>
+
+
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" (click)="closeProgrammatically()">Cancel</button>
+        <button type="button" class="btn btn-success" (click)="updateUser()">Update</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- edit user master Modal-end -->
+
+
+<div class="table-container" appDragScroll>
+  <table class="modern-table">
+    <thead>
+      <tr>
+         <th>
+          Action
+        </th>
+        <th>Emp Code</th>
+        <th>Emp Name</th>
+        <th>Designation </th>
+        <th>Location</th>
+        <!-- <th>ContactNo</th>
+        <th>EMailID</th> -->
+        <th>Reporting Manager</th>
+        <th>FIC</th>
+        <th>Division</th>
+        <th>Sub-Division</th>
+        <th>Branch</th>
+        <th>SaleOwner</th>
+        <th>Lead Generator</th>
+        <th>Admin</th>
+        <th>Reporting Head</th>
+        <th>FIC</th>
+        <th>Active</th>
+       
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let contact of listResult">
+         <td class="action-bar">
+          <!-- Edit -->
+          <button class="action-btn edit" *ngIf="this.menuSummaryEdit==true" (click)="editUser(contact.ResourceUID)" title="Edit">
+            <i class='bx bx-edit'></i>
+          </button>
+        </td>
+
+        <td>{{ contact.ResourceCode }}</td>
+        <td>{{ contact.ResourceName }}</td>
+        <td>{{ contact.Desgination }}</td>
+        <td>{{ contact.WorkingLocation }}</td>
+        <!-- <td>{{ contact.ContactNo}}</td>
+        <td>{{ contact.EMailID}}</td> -->
+        <td>{{ contact.ReportingManager}}</td>
+        <td>{{ contact.FIC}}</td>
+        <td>{{ contact.Division}}</td>
+        <td>{{ contact.SubDivision}}</td>
+        <td>{{ contact.Branch}}</td>
+        <td style="text-align: center;  vertical-align: middle;"> <input type="checkbox"
+            [checked]="contact.IsSaleOwner" disabled> </td>
+        <td style="text-align: center;  vertical-align: middle;"> <input type="checkbox"
+            [checked]="contact.IsLeadGenerator" disabled> </td>
+        <td style="text-align: center;  vertical-align: middle;"> <input type="checkbox" [checked]="contact.IsAdmin" disabled>
+        </td>
+        <td style="text-align: center;  vertical-align: middle;"> <input type="checkbox"
+            [checked]="contact.IsReportingHead" disabled> </td>
+        <td style="text-align: center;  vertical-align: middle;"> <input type="checkbox" [checked]="contact.IsFIC" disabled>
+        </td>
+        <td style="text-align: center;  vertical-align: middle;"> <input type="checkbox" [checked]="contact.IsActive" disabled>
+        </td>
+      
+       
+      </tr>
+    </tbody>
+  </table>
+    <div class="pagination" *ngIf="listResultLength> 0">
+       <button class="pagination-btn" [disabled]="currentPage === 1" (click)="onFirstPage()"><<</button>
+        <button class="pagination-btn" [disabled]="currentPage === 1" (click)="onPreviousPage()"><</button>
+        <span class="pagination-info">Page {{ currentPage }} of {{ totalPages }}</span>
+        <button class="pagination-btn" [disabled]="currentPage === totalPages" (click)="onNextPage()">></button>
+            <button class="pagination-btn" [disabled]="currentPage === totalPages" (click)="onLastPage()">>></button>
+        <div class="page-numbers">
+            <button *ngFor="let page of getPageNumbers()" [class.active]="page === currentPage"
+                (click)="goToPage(page)">{{ page }}</button>
+        </div>
+    </div>
+</div>

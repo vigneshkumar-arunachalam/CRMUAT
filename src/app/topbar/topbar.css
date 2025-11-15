@@ -1,0 +1,225 @@
+/* spinner css starts */
+
+.spinner-overlay {
+  position: fixed;
+  top:0;
+  left:0;
+  right:0;
+  bottom:0;
+  background: rgba(255,255,255,0.8);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+.spinner-border {
+  width: 3rem;
+  height: 3rem;
+}
+/* spinner css Ends */
+
+
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: white;
+  /* padding: 10px 20px; */
+    padding: 6px 20px;
+  border-bottom: 1px solid #eee;
+}
+.search-input {
+  width: 250px;
+  padding: 8px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+}
+.actions button {
+  margin-left: 10px;
+  background: #f3f6fa;
+  border: none;
+  border-radius: 50%;
+  padding: 8px;
+  cursor: pointer;
+}
+.actions button:hover {
+  background: #e6ebf2;
+}
+
+
+/* Modal customizations */
+#LoginDetailsModal .modal-content {
+    border-radius: 12px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+    border: none;
+}
+
+#LoginDetailsModal .modal-header {
+    background-color: #0d6efd; /* Bootstrap primary */
+    color: white;
+    border-bottom: none;
+    border-top-left-radius: 12px;
+    border-top-right-radius: 12px;
+}
+
+#LoginDetailsModal .modal-title {
+    font-weight: 600;
+    font-size: 18px;
+}
+
+#LoginDetailsModal .btn-close {
+    filter: invert(1); /* makes the close button white */
+}
+
+/* Modal body form */
+#LoginDetailsModal .modal-body {
+    padding: 1.5rem 2rem;
+}
+
+#LoginDetailsModal .form-label {
+    font-weight: 500;
+    font-size: 14px;
+    margin-bottom: 0.25rem;
+}
+
+#LoginDetailsModal .form-control {
+    border-radius: 8px;
+    padding: 0.5rem 0.75rem;
+    font-size: 14px;
+}
+
+/* Grid spacing */
+#LoginDetailsModal .row {
+    margin-bottom: 0.5rem;
+}
+
+/* Modal footer (optional styling if you add buttons) */
+#LoginDetailsModal .modal-footer {
+    border-top: none;
+    justify-content: flex-end;
+    padding: 1rem 2rem;
+}
+
+
+
+
+.profile-card {
+  position: absolute;
+  top: 60px;
+  right: 20px;
+  width: 350px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0px 4px 12px rgba(0,0,0,0.1);
+  padding: 16px;
+  z-index: 1000;
+  animation: fadeIn 0.2s ease-in-out;
+}
+
+.profile-card .title {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  /* border-bottom: 1px solid #eee; */
+  border-bottom: 1px solid #6610f2;
+  padding-bottom: 6px;
+  background-color: honeydew;
+  color: crimson;
+}
+
+.profile-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  row-gap: 8px;
+  font-size: 14px;
+  color: #333;
+}
+
+/* .actions-footer {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+} */
+.actions-footer {
+  margin-top: 16px;
+  display: flex;
+  justify-content: flex-end; /* push buttons to the right */
+  gap: 10px; /* space between buttons */
+}
+
+.btn {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: background 0.2s;
+  white-space: nowrap; /* prevents text wrapping */
+}
+
+.btn.secondary {
+  background: #f0f0f0;
+  color: #333;
+}
+.btn.secondary:hover {
+  background: #e0e0e0;
+}
+
+.btn.primary {
+  background: #007bff;
+  color: #fff;
+}
+.btn.primary:hover {
+  background: #0069d9;
+}
+
+.btn.danger {
+  background: #dc3545;
+  color: #fff;
+}
+.btn.danger:hover {
+  background: #c82333;
+}
+
+
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.actions button {
+  margin-left: 10px;
+  background: #f3f6fa;
+  border: none;
+  border-radius: 50%;
+  padding: 8px;
+  cursor: pointer;
+}
+.actions button:hover {
+  background: #e6ebf2;
+}
+
+
+
+
+
+.image-container {
+  text-align: center; /* center images inside */
+}
+
+.logo-main {
+  display: block;
+  margin: 0 auto;   /* ensures it's centered */
+  max-width: 300px; /* adjust as needed */
+}
+
+.logo-small {
+  display: block;
+  margin: 10px auto 0; /* space above */
+  max-width: 150px;    /* smaller size */
+}
+
+

@@ -1,0 +1,357 @@
+<div *ngIf="loading" class="spinner-overlay">
+  <div class="spinner-border text-primary" role="status">
+    <span class="visually-hidden">Loading...</span>
+  </div>
+</div>
+
+<div class="mt-2">
+
+  <form [formGroup]="listDealForm" class="form-grid">
+    <div class="row col-lg-12" style="padding-left: 4px;">
+
+      <div class="col-lg-3">
+
+        <label style="font-size: smaller;    font-weight: 500;    color: darkblue;">Division</label>
+        <select class="form-select" formControlName="DivisionUID" (change)="ListDivisionChange($event)">
+          <option value="0">Select Division</option>
+          <option *ngFor="let status of getDivisionLookupList" [value]="status.DivisionUID">
+            {{ status.DivisionName }}
+          </option>
+
+        </select>
+      </div>
+      <div class="col-lg-3">
+        <label style="font-size: smaller;    font-weight: 500;    color: darkblue;">Sub Division</label>
+
+        <select class="form-select" formControlName="SubDivisionUID" (change)="ListSubDivisionChange($event)">
+          <option value="0"> Select Sub Division </option>
+          <option *ngFor="let status of getSubDivisionLookupList" [value]="status.SubDivisionUID">
+            {{ status.SubDivisionName }}
+          </option>
+
+        </select>
+      </div>
+      <div class="col-lg-3">
+        <label style="font-size: smaller;    font-weight: 500;    color: darkblue;">Lead Generator</label>
+
+
+        <ng-select formControlName="LeadGeneratorUID" [items]="getLeadGeneratorList" class="form-select"
+          (clear)="onClearLeadGenerator()" bindLabel="ResourceName" bindValue="ResourceUID"
+          (change)="ListLeadGeneratorChange($event)">
+        </ng-select>
+      </div>
+
+      <div class="col-lg-3">
+
+        <label style="font-size: smaller;    font-weight: 500;    color: darkblue;">Sales Owner</label>
+        <ng-select formControlName="SalesOwnerUID" [items]="getSalesOwnerList" (clear)="onClearSalesOwner()"
+          class="form-select" bindLabel="ResourceName" bindValue="ResourceUID" (change)="ListSalesOwnerChange($event)">
+        </ng-select>
+      </div>
+
+
+
+
+
+    </div>
+  </form>
+
+
+</div>
+
+
+<!-- <div class="container-fluid py-5 bg-light min-vh-100">
+  <div class="row g-4">
+    <div class="col-12 col-sm-6 col-lg-3" *ngFor="let card of cards">
+      <app-bootstrap-card [data]="card"></app-bootstrap-card>
+    </div>
+  </div>
+</div> -->
+
+
+<!-- dashboard.component.html -->
+
+
+
+
+<!-- 
+
+<div class="dashboard">
+  <div class="card" *ngFor="let card of dashboardSummaryxx">
+
+    <div class="icon" [innerHtml]="card.icon"></div>
+    <div class="details">
+      <h3 class="title">{{ card.title }}</h3>
+      <p class="count">{{ card.count }}</p>
+    </div>
+  </div>
+</div> -->
+
+<div class="dashboard">
+  <div class="card" *ngFor="let card of dashboardSummary;let i = index" [ngStyle]="{'background': gradients[i]}">
+    <div class="row col-lg-12" (click)="al(card)" style="cursor: pointer;">
+      <div class="col-lg-3 ">
+        <div class="icon">
+          <div [innerHtml]="card.Icon"></div>
+        </div>
+
+      </div>
+      <div class="col-lg-6">
+        <span style="font-size: 12px;">{{ card.Name }}</span>
+      </div>
+      <div class="col-lg-3">
+        <span>{{ card.Value }}</span>
+      </div>
+
+
+    </div>
+
+
+  </div>
+</div>
+
+
+
+
+<div class="modal fade" id="addDealModal" tabindex="-1" aria-labelledby="myModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content shadow-lg border-0 rounded-2">
+      <div class="modal-header rounded-top-2">
+        <h5 class="modal-title" id="myModalLabel"><span style="color: #264966;;font-size:14px">Deal List</span>
+        </h5>
+        <button type="button" class="btn-close btn-close-red" (click)="closeProgrammatically()"></button>
+
+      </div>
+
+
+      <div class="modal-body" *ngIf="this.categoryValue!=4">
+        <div class="table-container">
+          <table class="modern-table">
+            <thead>
+              <tr>
+                <th title="DealName">DealName</th>
+                <th title="Currency">Currency</th>
+                <th title="Deal Value">DealValue</th>
+                <th title="Deal Tenure">DealTenure</th>
+                <th title="Deal Stage">DealStage</th>
+                <th title="Account Name">AccountName</th>
+                <th title="Contact Name">ContactName</th>
+                <th title="Lead Generator">Lead_Generator</th>
+                <th title="Division">Division</th>
+                <th title="SubDivision">SubDivision</th>
+
+                <th title="Last Activity Date">LastActivityDate</th>
+                <th title="Lead Created Date">LeadCreatedDate</th>
+                <th title="RFQ Received Date">RFQReceivedDate</th>
+                <th title="RFQ Quoted Date">RFQQuotedDate</th>
+                <th title="Order Under Finalization Date">OrderunderFinalizationDate</th>
+                <th title="Order Under Finalizedby Customer">OrderunderFinalizedbyCustomer</th>
+                <th title="RFQ Won Date">RFQWonDate</th>
+                <th title="RFQ Lost Date">RFQLostDate</th>
+                <th title="Business Realization Month">BusinessRealizationMonth</th>
+
+
+
+
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let contact of dashboardOvervieSummary">
+                <td style="text-align: left;">{{ contact.DealName }}</td>
+                <td>{{ contact.Currency }}</td>
+                <td style="text-align: right;">{{ contact.DealValue }}</td>
+                <td>{{ contact.DealTenure }}</td>
+                <td>{{ contact.DealStage }}</td>
+                <td style="text-align: left;">{{ contact.CustomerName}}</td>
+                <td style="text-align: left;">{{ contact.ContactPersonName}}</td>
+                <td style="text-align: left;">{{ contact.LeadGenerator }}</td>
+                <td>{{ contact.Division }}</td>
+                <td>{{ contact.SubDivision}}</td>
+
+
+
+                <td style="text-align: left;">{{ contact.LastActivityDate | date:'dd-MMM-yyyy' }}</td>
+                <td style="text-align: left;">{{ contact.LeadCreatedDate | date:'dd-MMM-yyyy' }}</td>
+                <td style="text-align: left;">{{ contact.RFQReceivedDate | date:'dd-MMM-yyyy' }}</td>
+                <td style="text-align: left;">{{ contact.RFQQuotedDate | date:'dd-MMM-yyyy' }}</td>
+                <td style="text-align: left;">{{ contact.OrderunderFinalizationDate | date:'dd-MMM-yyyy' }}</td>
+                <td style="text-align: left;">{{ contact.OrderunderFinalizedbyCustomer | date:'dd-MMM-yyyy' }}</td>
+                <td style="text-align: left;">{{ contact.RFQWonDate | date:'dd-MMM-yyyy'}}</td>
+                <td style="text-align: left;">{{ contact.RFQLostDate | date:'dd-MMM-yyyy' }}</td>
+                <td style="text-align: left;">{{ contact.BusinessRealizationMonth | date:'dd-MMM-yyyy' }}</td>
+
+
+              </tr>
+
+
+            </tbody>
+          </table>
+          <div class="pagination" *ngIf="listResultLength > 0">
+            <button class="pagination-btn" [disabled]="currentPage === 1" (click)="onFirstPage()">
+              << </button>
+                <button class="pagination-btn" [disabled]="currentPage === 1" (click)="onPreviousPage()">
+                  < </button>
+                    <span class="pagination-info">Page {{ currentPage }} of {{ totalPages }}</span>
+                    <button class="pagination-btn" [disabled]="currentPage === totalPages" (click)="onNextPage()"> >
+                    </button>
+                    <button class="pagination-btn" [disabled]="currentPage === totalPages" (click)="onLastPage()">
+                      >> </button>
+                    <div class="page-numbers">
+                      <button *ngFor="let page of getPageNumbers()" [class.active]="page === currentPage"
+                        (click)="goToPage(page)">{{ page }}</button>
+                    </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="modal-body" *ngIf="this.categoryValue==4">
+        <div class="table-container">
+          <table class="modern-table">
+            <thead>
+              <tr>
+                <th title="DealName">Customer visit
+                </th>
+                <th title="Currency">CustomerName</th>
+                <th title="Deal Value">VisitDate</th>
+                <th title="Deal Tenure">VisitedBy</th>
+                <th title="Deal Stage">Latitude</th>
+                <th title="Account Name">Longitude</th>
+                <th title="Contact Name">CheckInTime</th>
+                <th title="Lead Generator">LocationName</th>
+                <th title="Division">Latitude_Out</th>
+                <th title="SubDivision">Longitude_Out</th>
+
+                <th title="Last Activity Date">CheckOutTime</th>
+                <th title="Lead Created Date">LocationName_Out</th>
+
+
+
+
+
+
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let contact of dashboardOvervieSummary">
+                <td style="text-align: left;">{{ contact.CustomerVisitLogUID }}</td>
+                <td>{{ contact.CustomerName }}</td>
+                <td style="text-align: right;">{{ contact.VisitDate | date:'dd-MMM-yyyy' }}</td>
+                <td>{{ contact.VisitedBy }}</td>
+                <td>{{ contact.Latitude }}</td>
+                <td style="text-align: left;">{{ contact.Longitude}}</td>
+                <td style="text-align: left;">{{ contact.CheckInTime}}</td>
+                <td style="text-align: left;">{{ contact.LocationName }}</td>
+                <td>{{ contact.Latitude_Out }}</td>
+                <td>{{ contact.Longitude_Out}}</td>
+
+
+
+                <td style="text-align: left;">{{ contact.CheckOutTime | date:'dd-MMM-yyyy' }}</td>
+                <td style="text-align: left;">{{ contact.LocationName_Out | date:'dd-MMM-yyyy' }}</td>
+
+
+
+              </tr>
+
+
+            </tbody>
+          </table>
+          <div class="pagination" *ngIf="listResultLength > 0">
+            <button class="pagination-btn" [disabled]="currentPage === 1" (click)="onFirstPage()">
+              << </button>
+                <button class="pagination-btn" [disabled]="currentPage === 1" (click)="onPreviousPage()">
+                  < </button>
+                    <span class="pagination-info">Page {{ currentPage }} of {{ totalPages }}</span>
+                    <button class="pagination-btn" [disabled]="currentPage === totalPages" (click)="onNextPage()"> >
+                    </button>
+                    <button class="pagination-btn" [disabled]="currentPage === totalPages" (click)="onLastPage()">
+                      >> </button>
+                    <div class="page-numbers">
+                      <button *ngFor="let page of getPageNumbers()" [class.active]="page === currentPage"
+                        (click)="goToPage(page)">{{ page }}</button>
+                    </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- <div style="padding: 14px;">
+  <div>
+    <label>Select Funnel:
+      <input type="radio" name="radio" checked />
+      <span style="padding-left: 4px;">Funnel By Count</span>
+      <input style="padding-left: 4px;" type="radio" name="radio" />
+      <span style="padding-left: 4px;">Funnel By Value</span>
+
+    </label>
+  </div>
+ 
+
+
+
+</div> -->
+
+
+<div style="padding: 0px 2px;">
+
+  <label style="font-size: smaller;    font-weight: 500;    color: darkblue;">Select Funnel:</label>
+
+  <label style="padding-left: 8px;font-size: 12px !important;">
+    <input type="radio" (click)="getDealCounSummary('funnelbycount')" name="funnel" value="count" checked />
+    Funnel By Count
+  </label>
+
+  <label style="padding-left: 8px;font-size: 12px !important;">
+    <input type="radio" (click)="getDealCounSummary_FunnelValue('funnelbyvalue')" name="funnel" value="value" />
+    Funnel By Value
+  </label>
+</div>
+
+
+<!-- sales-funnel.component.html -->
+
+<!-- <div echarts [options]="funnelOption" class="funnel-chart" style="height:400px;"></div> -->
+<div *ngIf="this.default=='funnelbycount'" class="row col-lg-12 mt-4">
+  <div class="legend" class="col-lg-4">
+    <div *ngFor="let stage of stages" class="legend-item">
+      <div class="legend-color" [style.background-color]="getStageColor(stage.StatusID)"></div>
+      {{ stage.DealStage }} {{ stage.DealsCount }}
+    </div>
+  </div>
+  <div class="funnel" class="col-lg-8">
+
+    <!-- wrapper gives the full width for every stage -->
+    <div class="stage-wrapper" *ngFor="let stage of stages">
+      <div class="stage" title="{{stage.DealStage}}:{{ stage.DealsCount }}" [ngClass]="'stage-' + stage.StatusID" [style.width.%]="getPercentage(stage.DealsCount)">
+        <!-- <span>{{ stage.DealStage }} {{ stage.DealsCount }}</span> -->
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div *ngIf="this.default=='funnelbyvalue'" class="row col-lg-12 mt-4">
+  <div class="legend" class="col-lg-4">
+    <div *ngFor="let stage of stagesFV" class="legend-item">
+      <div class="legend-color" [style.background-color]="getStageColor(stage.StatusID)"></div>
+      {{ stage.DealStage }} {{ stage.DealValue | indianCurrency}}
+    </div>
+  </div>
+  <div class="funnel" class="col-lg-8">
+
+    <!-- wrapper gives the full width for every stage -->
+    <div class="stage-wrapper" *ngFor="let stage of stagesFV">
+      <div class="stage" title="{{stage.DealStage}}:{{ stage.DealValue | indianCurrency}}"  [ngClass]="'stage-' + stage.StatusID" [style.width.%]="getPercentageFV(stage.DealValue)">
+        <!-- <span>{{ stage.DealStage }}-{{ stage.DealValue | indianCurrency}}</span> -->
+      </div>
+    </div>
+  </div>
+
+</div>

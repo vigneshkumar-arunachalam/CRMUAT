@@ -1,0 +1,145 @@
+<div class="topbar" id="topbar">
+  <!-- Search -->
+  <!-- <input type="text" placeholder="Search here..." class="search-input"> -->
+  <div class="image-container">
+
+    <!-- <img src="assets/thumbnail_LogiSales.jpg" alt="Logo" class="logo-small" /> -->
+    <!-- <img src="assets/thumbnail_LogiSales-20.jpg" alt="CRM" class="logo-small" /> -->
+      <!-- <img src="assets/crmimage.jpg" alt="CRM" class="logo-small" /> -->
+         <span style="font-weight: 600;color: #052c65;padding-left: 0px;font-size: larger;">CRM</span>
+  </div>
+
+
+  <!-- Actions -->
+  <div class="actions">
+    <!-- <button>🔔</button>
+    <button>⚙️</button>
+    <button (click)="openProgrammatically()">👤</button> -->
+    <button (click)="toggleProfile()">👤</button>
+  </div>
+</div>
+
+
+
+<!-- add Deal Modal-starts -->
+<div class="modal fade" id="LoginDetailsModal" tabindex="-1" aria-labelledby="myModalLabel" aria-hidden="true"
+  data-bs-backdrop="false">
+  <div class="modal-dialog modal-dialog-centered modal-fullscreen">
+    <div class="modal-content shadow-lg border-0 rounded-2">
+      <div class="modal-header bg-primary text-white rounded-top-2">
+        <h5 class="modal-title" id="myModalLabel">Login Details</h5>
+        <button type="button" class="btn-close btn-close-white" (click)="closeProgrammatically()"></button>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="LoginDetailForm" class="form-grid">
+
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Contact No</label>
+              <input type="number" class="form-control" formControlName="ContactNo">
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label">EMail ID</label>
+              <input type="email" class="form-control" formControlName="EMailID">
+            </div>
+
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Resource Code</label>
+              <input type="text" class="form-control" formControlName="ResourceCode">
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Resource Name</label>
+              <input type="text" class="form-control" formControlName="ResourceName">
+            </div>
+
+
+
+          </div>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label">User ID</label>
+              <input type="text" class="form-control" formControlName="UserID">
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label">User Password</label>
+              <input type="text" class="form-control" formControlName="UserPassword">
+            </div>
+
+
+
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Working Location</label>
+              <input type="text" class="form-control" formControlName="WorkingLocation">
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label">IsLead Generator</label>
+              <input type="checkbox" formControlName="IsLeadGenerator">
+            </div>
+
+
+
+          </div>
+
+
+
+
+
+
+
+        </form>
+
+
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" (click)="closeProgrammatically()">Cancel</button>
+        <!-- <button type="button" class="btn btn-success" (click)="updateDeal()">Update</button> -->
+
+      </div>
+    </div>
+  </div>
+</div>
+<!-- add Deal Modal-end -->
+
+
+<!-- Profile Card -->
+<div class="profile-card" *ngIf="showProfile">
+  <!-- <h5 class="title">Login Details</h5> -->
+  <div class="profile-grid">
+
+
+
+    <div><strong>👤</strong> {{ loginList?.ResourceName }}</div>
+    <div><strong>💼</strong> {{ loginList?.Designation }}</div>
+    <div><strong>📍</strong> {{ loginList?.WorkingLocation }}</div>
+    <div><strong>📩</strong> {{ loginList?.EMailID }}</div>
+    <!-- <div><strong>📱</strong> {{ loginList?.ContactNo }}</div> -->
+    <!-- <div><strong>👤Employee Name:</strong> {{ loginList?.ResourceName }}</div>
+           <div><strong>💼Designation:</strong> {{ loginList?.Designation }}</div>
+            <div><strong>📍Location:</strong> {{ loginList?.WorkingLocation }}</div>
+            <div><strong>📩 EMail:</strong> {{ loginList?.EMailID }}</div>
+            <div><strong>📱Contact No:</strong> {{ loginList?.ContactNo }}</div> -->
+
+    <!-- <div><strong>Contact No:</strong> {{ loginList?.ContactNo }}</div>
+    <div><strong>Email:</strong> {{ loginList?.EMailID }}</div>
+    <div><strong>Resource Code:</strong> {{ loginList?.ResourceCode }}</div>
+    <div><strong>Resource Name:</strong> {{ loginList?.ResourceName }}</div>
+    <div><strong>User ID:</strong> {{ loginList?.UserID }}</div>
+    <div><strong>Password:</strong> {{ loginList?.UserPassword }}</div>
+    <div><strong>Working Location:</strong> {{ loginList?.WorkingLocation }}</div>
+    <div><strong>Lead Generator:</strong> {{ loginList?.IsLeadGenerator ? 'Yes' : 'No' }}</div> -->
+
+
+  </div>
+  <div class="actions-footer">
+    <button class="btn secondary" (click)="toggleProfile()">Close</button>
+    <button class="btn primary" (click)="changePassword()">Change Password</button>
+    <button class="btn danger" (click)="logout()">Logout</button>
+  </div>
+</div>

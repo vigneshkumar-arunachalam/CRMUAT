@@ -1,0 +1,15 @@
+<div *ngIf="!showLayout" class="app-container" [class.collapsed]="isCollapsed">
+  <!-- Sidebar -->
+  <app-sidebar (toggle)="toggleSidebar($event)"></app-sidebar>
+
+  <!-- Main Content -->
+  <div class="content">
+    <app-topbar></app-topbar>
+    <!-- <app-breadcrumb></app-breadcrumb> -->
+    <router-outlet></router-outlet>
+  </div>
+</div>
+
+<div *ngIf="showLayout">
+  <router-outlet></router-outlet>
+</div>

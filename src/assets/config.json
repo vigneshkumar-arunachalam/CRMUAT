@@ -1,0 +1,6 @@
+{
+  "apiUrl": "https://3plsystem.cacplglobal.com/CRMAPIUAT/api",
+  "appURL": "/",
+  "_comment": "For production, change apiUrl to https://3plsystem.cacplglobal.com/LogiSales/api  https://3plsystem.cacplglobal.com/CRMAPIUAT/api",
+  "_commentURL": "/CRMUAT/"
+}

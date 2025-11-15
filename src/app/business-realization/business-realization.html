@@ -1,0 +1,1812 @@
+<div class="container_breadcrumbs">
+    <div class="header_breadcrumbs">
+
+        <div class="breadcrumbs"> <span style="color: #0e0e6e;font-weight: 500;">Activities</span> / Business Realization</div>
+        <div class="search-container">
+            <form [formGroup]="searchDealForm" class="form-grid">
+                <input type="search" placeholder="Search" style="line-height: 0;" formControlName="searchDealbar"
+                    (search)="onSearchClear($event)" (keyup)="Search($event)" (mouseleave)="Search($event)">
+            </form>
+        </div>
+    </div>
+</div>
+
+<div *ngIf="this.dealStageListPreviewStatus==false" class="mt-2">
+
+    <form [formGroup]="listDealForm" class="form-grid">
+        <div class="row col-lg-12" style="padding-left: 4px;">
+
+            <div class="col-lg-2">
+
+                <label style="font-size: smaller;    font-weight: 500;    color: darkblue;">Division</label>
+                <select class="form-select" formControlName="DivisionUID" (change)="ListDivisionChange($event)">
+                    <option value="0">Select Division</option>
+                    <option *ngFor="let status of getDivisionLookupList" [value]="status.DivisionUID">
+                        {{ status.DivisionName }}
+                    </option>
+
+                </select>
+            </div>
+            <div class="col-lg-2">
+                <label style="font-size: smaller;    font-weight: 500;    color: darkblue;">Sub-Division</label>
+
+                <select class="form-select" formControlName="SubDivisionUID" (change)="ListSubDivisionChange($event)">
+                    <option value="0"> Select Sub Division </option>
+                    <option *ngFor="let status of getSubDivisionLookupList" [value]="status.SubDivisionUID">
+                        {{ status.SubDivisionName }}
+                    </option>
+
+                </select>
+            </div>
+            <div class="col-lg-2">
+                <label style="font-size: smaller;    font-weight: 500;    color: darkblue;">Lead Generator</label>
+
+                <!-- <select class="form-select" formControlName="LeadGeneratorUID"
+                    (change)="ListLeadGeneratorChange($event)">
+                    <option value="0">-- Select Lead Generator --</option>
+                    <option *ngFor="let status of getLeadGeneratorList" [value]="status.ResourceUID">
+                        {{ status.ResourceName }}
+                    </option>
+
+                </select> -->
+                <ng-select formControlName="LeadGeneratorUID" [items]="getLeadGeneratorList" class="form-select"
+                    (clear)="onClearLeadGenerator()" bindLabel="ResourceName" bindValue="ResourceUID"
+                    (change)="ListLeadGeneratorChange($event)">
+                </ng-select>
+            </div>
+
+            <div class="col-lg-2">
+
+
+                <!-- <select class="form-select" formControlName="SalesOwnerUID" (change)="ListSalesOwnerChange($event)">
+                    <option value="0">-- Select Sales Owner --</option>
+                    <option *ngFor="let status of getSalesOwnerList" [value]="status.ResourceUID">
+                        {{ status.ResourceName }}
+                    </option>
+
+                </select> -->
+                <label style="font-size: smaller;    font-weight: 500;    color: darkblue;">Sales Owner</label>
+                <ng-select formControlName="SalesOwnerUID" [items]="getSalesOwnerList" (clear)="onClearSalesOwner()"
+                class="form-select"    bindLabel="ResourceName" bindValue="ResourceUID" (change)="ListSalesOwnerChange($event)">
+                </ng-select>
+            </div>
+
+            <div class="col-lg-1 mt-4">
+                <button class="btn btn-add-corporate" (click)="applyList()" title="Apply Filter">
+                    Apply
+                </button>
+
+            </div>
+            <div class="col-lg-1 mt-4">
+                <button class="btn btn-add-corporate" (click)="reset()" title="Reset Filter">
+                    Reset
+                </button>
+
+            </div>
+      
+        </div>
+    </form>
+
+
+</div>
+<!-- Toast container -->
+<div class="toast-container position-fixed top-0 end-0 p-3">
+    <div class="toast align-items-center text-white bg-success border-0" id="successToast" role="alert">
+        <div class="d-flex">
+            <div class="toast-body">{{ toastMessage }}</div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    </div>
+
+    <div class="toast align-items-center text-white bg-danger border-0" id="errorToast" role="alert">
+        <div class="d-flex">
+            <div class="toast-body">{{ toastMessage }}</div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    </div>
+</div>
+
+
+
+
+<!-- add Deal Modal-starts -->
+
+<div class="modal fade" id="addDealModal" tabindex="-1" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-right modal-dialog-centered modal-lg">
+        <div class="modal-content shadow-lg border-0 rounded-2">
+            <div class="modal-header rounded-top-2">
+                <h5 class="modal-title" id="myModalLabel"><span style="color: #264966;;font-size:14px">Add Deals</span>
+                </h5>
+                <button type="button" class="btn-close btn-close-red" (click)="closeProgrammatically()"></button>
+
+            </div>
+
+
+            <div class="modal-body">
+                <form [formGroup]="addDealForm" class="form-grid" (ngSubmit)="insertDeal()">
+
+                    <!-- Name -->
+                    <div class="row col-lg-12">
+
+                        <div class="mb-3 col-lg-6">
+                            <label class="form-label" style="font-weight: 500;color:#264966">Deal Name <span
+                                    class="mandatoryFields">*</span></label>
+                            <input type="text" class="form-control " formControlName="DealName"
+                                placeholder="Enter Deal Name"
+                                [ngClass]="{'is-invalid': addDealForm.get('DealName')?.invalid && (addDealForm.get('DealName')?.touched || submitted)}">
+                            <div *ngIf="addDealForm.get('DealName')?.invalid && (addDealForm.get('DealName')?.touched || submitted)"
+                                class="text-danger small">
+                                Deal Name is required
+                            </div>
+                        </div>
+                        <div class="mb-3 col-lg-6" style="padding-left: 24px;">
+                            <label class="form-label" style="font-weight: 500;color:#264966">Currency <span
+                                    class="mandatoryFields">*</span></label>
+
+                            <select class="form-select" formControlName="Currency"
+                                [ngClass]="{'is-invalid': addDealForm.get('Currency')?.invalid && (addDealForm.get('Currency')?.touched || submitted)}">
+                                <option value="">-- Select Currency--</option>
+                                <option *ngFor="let status of CurrencyList" [value]="status.Currency">
+                                    {{ status.Currency }}
+                                </option>
+
+                            </select>
+                            <div *ngIf="addDealForm.get('Currency')?.invalid && (addDealForm.get('Currency')?.touched || submitted)"
+                                class="text-danger small">
+                                Currency is required
+                            </div>
+                        </div>
+
+
+
+                    </div>
+
+
+                    <!-- Contact -->
+
+                    <!-- Mobile & Work Numbers -->
+                    <div class="row">
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="font-weight: 500;color:#264966">Deal Value <span
+                                    class="mandatoryFields">*</span></label>
+                            <input type="number" class="form-control" formControlName="DealValue"
+                                placeholder="Enter Deal Value"
+                                [ngClass]="{'is-invalid': addDealForm.get('DealValue')?.invalid && (addDealForm.get('DealValue')?.touched || submitted)}">
+                            <div *ngIf="addDealForm.get('DealValue')?.invalid && (addDealForm.get('DealValue')?.touched || submitted)"
+                                class="text-danger small">
+                                Deal Value is required
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="font-weight: 500;color:#264966">Customer Value <span
+                                    class="mandatoryFields">*</span></label>
+                            <input type="number" class="form-control" formControlName="CustomerValue"
+                                placeholder="Enter CustomerValue"
+                                [ngClass]="{'is-invalid': addDealForm.get('CustomerValue')?.invalid && (addDealForm.get('CustomerValue')?.touched || submitted)}">
+
+                            <div *ngIf="addDealForm.get('CustomerValue')?.invalid && (addDealForm.get('CustomerValue')?.touched || submitted)"
+                                class="text-danger small">
+                                Custmer Value is required
+                            </div>
+                        </div>
+
+
+                        <!-- <div class="col-md-6 mb-3">
+                            <label class="form-label">Deal Stage Updated DateTime</label>
+                            <input type="date" class="form-control" formControlName="DealStageUpdatedDateTime"
+                            [ngClass]="{'is-invalid': addDealForm.get('DealStageUpdatedDateTime')?.invalid && addDealForm.get('DealStageUpdatedDateTime')?.touched}">
+                            <div class="invalid-feedback">
+                                Deal Stage Updated DateTime is required
+                            </div>
+                        </div> -->
+
+                    </div>
+
+
+                    <div class="row">
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="font-weight: 500;color:#264966">Deal Tenure <span
+                                    class="mandatoryFields">*</span></label>
+                            <!-- <input type="text" class="form-control" formControlName="DealTenure"
+                                placeholder="Enter DealTenure"> -->
+                            <select class="form-select" formControlName="DealTenure"
+                                [ngClass]="{'is-invalid': addDealForm.get('DealTenure')?.invalid && (addDealForm.get('DealTenure')?.touched || submitted)}">
+                                <option value="">-- Select Deal Tenure --</option>
+                                <option *ngFor="let status of DealTenureList" [value]="status.DealTenure">
+                                    {{ status.DealTenure }}
+                                </option>
+
+                            </select>
+
+                            <div *ngIf="addDealForm.get('DealTenure')?.invalid && (addDealForm.get('DealTenure')?.touched || submitted)"
+                                class="text-danger small">
+                                Deal Tenure is required
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="font-weight: 500;color:#264966">Deal Stage <span
+                                    class="mandatoryFields">*</span></label>
+
+                            <select class="form-select" formControlName="DealStageUID"
+                                (change)="ChangeDealStage($event)"
+                                [ngClass]="{'is-invalid': addDealForm.get('DealStageUID')?.invalid && (addDealForm.get('DealStageUID')?.touched || submitted)}">
+                                <option value="">-- Select Deal Tenure --</option>
+                                <option *ngFor="let status of getDealStagesLookupList" [value]="status.StatusUID">
+                                    {{ status.StatusName }}
+                                </option>
+
+                            </select>
+
+                            <div *ngIf="addDealForm.get('DealStageUID')?.invalid && (addDealForm.get('DealStageUID')?.touched || submitted)"
+                                class="text-danger small">
+                                Deal Stage is required
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="font-weight: 500;color:#264966">Account <span
+                                    class="mandatoryFields">*</span></label>
+                            <!-- <input type="text" class="form-control" formControlName="CustomerUID"
+                                placeholder="Enter CustomerUID"> -->
+                            <!-- <select class="form-select" formControlName="CustomerUID"
+                                (change)="onCustomerChange($event)"
+                                [ngClass]="{'is-invalid': addDealForm.get('CustomerUID')?.invalid && addDealForm.get('CustomerUID')?.touched}">
+                                <option value="">-- Select Customer --</option>
+                                <option *ngFor="let status of getAccountLookupList" [value]="status.CustomerUID">
+                                    {{ status.CustomerName }}
+                                </option>
+
+                            </select> -->
+                            <ng-select formControlName="CustomerUID" [items]="getAccountLookupList" class="form-select"
+                                (clear)="onClearCustomer()" bindLabel="CustomerName" bindValue="CustomerUID"
+                                (change)="onCustomerChange($event)"
+                                [ngClass]="{'is-invalid': addDealForm.get('CustomerUID')?.invalid && (addDealForm.get('CustomerUID')?.touched || submitted)}">
+                            </ng-select>
+                            <!-- <div class="invalid-feedback">
+                                Custmer is required
+                            </div> -->
+                            <div *ngIf="addDealForm.get('CustomerUID')?.invalid && (addDealForm.get('CustomerUID')?.touched || submitted)"
+                                class="text-danger small">
+                                Custmer is required
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="font-weight: 500;color:#264966">Contact <span
+                                    class="mandatoryFields">*</span></label>
+
+                            <!-- <select class="form-select" formControlName="ContactUID"
+                                [ngClass]="{'is-invalid': addDealForm.get('ContactUID')?.invalid && addDealForm.get('ContactUID')?.touched}">
+                                <option value="">-- Select Contact --</option>
+                                <option *ngFor="let status of ContactLookupList" [value]="status.ContactUID">
+                                    {{ status.ContactPersonName }}
+                                </option>
+
+                            </select> -->
+                            <ng-select formControlName="ContactUID" [items]="ContactLookupList" class="form-select"
+                                bindLabel="ContactPersonName" bindValue="ContactUID"
+                                [ngClass]="{'is-invalid': addDealForm.get('ContactUID')?.invalid && (addDealForm.get('ContactUID')?.touched || submitted)}">
+                            </ng-select>
+                            <!-- <div class="invalid-feedback">
+                                Contact is required
+                            </div> -->
+                            <div *ngIf="addDealForm.get('ContactUID')?.invalid && (addDealForm.get('ContactUID')?.touched || submitted)"
+                                class="text-danger small">
+                                Contact is required
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="font-weight: 500;color:#264966">Sales Owner <span
+                                    class="mandatoryFields">*</span></label>
+
+
+                            <ng-select formControlName="SalesOwnerUID" [items]="getSalesOwnerList" class="form-select"
+                                bindLabel="ResourceName" bindValue="ResourceUID"
+                                [ngClass]="{'is-invalid': addDealForm.get('SalesOwnerUID')?.invalid && (addDealForm.get('SalesOwnerUID')?.touched || submitted)}">
+                            </ng-select>
+
+                            <div *ngIf="addDealForm.get('SalesOwnerUID')?.invalid && (addDealForm.get('SalesOwnerUID')?.touched || submitted)"
+                                class="text-danger small">
+                                Sales Owner is required
+                            </div>
+
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="font-weight: 500;color:#264966">Lead Generator <span
+                                    class="mandatoryFields">*</span></label>
+
+
+                            <ng-select formControlName="LeadGeneratorUID" [items]="getLeadGeneratorList"
+                                class="form-select" bindLabel="ResourceName" bindValue="ResourceUID"
+                                [ngClass]="{'is-invalid': addDealForm.get('LeadGeneratorUID')?.invalid && (addDealForm.get('LeadGeneratorUID')?.touched || submitted)}">
+                            </ng-select>
+
+                            <div *ngIf="addDealForm.get('LeadGeneratorUID')?.invalid && (addDealForm.get('LeadGeneratorUID')?.touched || submitted)"
+                                class="text-danger small">
+                                Lead Generator is required
+                            </div>
+                        </div>
+
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="font-weight: 500;color:#264966">Cross Selling Owner
+                            </label>
+
+
+                            <ng-select formControlName="CrossSellingOwnerUID" [items]="getCrossSellingOwnerList"
+                                class="form-select" bindLabel="ResourceName" bindValue="ResourceUID">
+                            </ng-select>
+
+
+                        
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="font-weight: 500;color:#264966">Cross Selling Weightage(%)
+                            </label>
+                            <input type="number" class="form-control" formControlName="CrossSellingWeightage"
+                                placeholder="Enter Weightage %">
+
+                        </div>
+
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="font-weight: 500;color:#264966">Division <span
+                                    class="mandatoryFields">*</span></label>
+
+                            <!-- <select class="form-select" formControlName="DivisionUID"
+                                (change)="onDivisionChange($event.target.value)"
+                                [ngClass]="{'is-invalid': addDealForm.get('DivisionUID')?.invalid && (addDealForm.get('DivisionUID')?.touched || submitted)}">
+                                <option value="">-- Select Division --</option>
+                                <option *ngFor="let status of getDivisionLookupList" [value]="status.DivisionUID">
+                                    {{ status.DivisionName }}
+                                </option>
+
+                            </select> -->
+                            <ng-select formControlName="DivisionUID" [items]="getDivisionLookupList" class="form-select"
+                                bindLabel="DivisionName" bindValue="DivisionUID" (change)="onDivisionChange($event)"
+                                [ngClass]="{'is-invalid': addDealForm.get('DivisionUID')?.invalid && (addDealForm.get('DivisionUID')?.touched || submitted)}">
+                            </ng-select>
+
+                            <div *ngIf="addDealForm.get('DivisionUID')?.invalid && (addDealForm.get('DivisionUID')?.touched || submitted)"
+                                class="text-danger small">
+                                Division is required
+                            </div>
+
+
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="font-weight: 500;color:#264966">SubDivision <span
+                                    class="mandatoryFields">*</span></label>
+
+                            <!-- <select class="form-select" formControlName="SubDivisionUID"
+                                [ngClass]="{'is-invalid': addDealForm.get('SubDivisionUID')?.invalid && (addDealForm.get('SubDivisionUID')?.touched || submitted)}">
+                                <option value="">-- Select Sub Division --</option>
+                                <option *ngFor="let status of getSubDivisionLookupList" [value]="status.SubDivisionUID">
+                                    {{ status.SubDivisionName }}
+                                </option>
+
+                            </select> -->
+                            <!-- <div class="invalid-feedback">
+                                Sub Division is required
+                            </div> -->
+                            <ng-select formControlName="SubDivisionUID" [items]="getSubDivisionLookupList"
+                                class="form-select" bindLabel="SubDivisionName" bindValue="SubDivisionUID"
+                                [ngClass]="{'is-invalid': addDealForm.get('SubDivisionUID')?.invalid && (addDealForm.get('SubDivisionUID')?.touched || submitted)}">
+                            </ng-select>
+
+                            <div *ngIf="addDealForm.get('SubDivisionUID')?.invalid && (addDealForm.get('SubDivisionUID')?.touched || submitted)"
+                                class="text-danger small">
+                                Sub Division is required
+                            </div>
+                        </div>
+
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="font-weight: 500;color:#264966">Branch <span
+                                    class="mandatoryFields">*</span></label>
+
+                            <!-- <select class="form-select" formControlName="BranchUID"
+                                [ngClass]="{'is-invalid': addDealForm.get('BranchUID')?.invalid && addDealForm.get('BranchUID')?.touched}">
+                                <option value="">-- Select Branch --</option>
+                                <option *ngFor="let status of getBranchLookupList" [value]="status.BranchUID">
+                                    {{ status.BranchName }}
+                                </option>
+
+                            </select>
+                            <div class="invalid-feedback">
+                                Branch is required
+                            </div> -->
+                            <ng-select formControlName="BranchUID" [items]="getBranchLookupList" class="form-select"
+                                bindLabel="BranchName" bindValue="BranchUID"
+                                [ngClass]="{'is-invalid': addDealForm.get('BranchUID')?.invalid && (addDealForm.get('BranchUID')?.touched || submitted)}">
+                            </ng-select>
+
+                            <div *ngIf="addDealForm.get('BranchUID')?.invalid && (addDealForm.get('BranchUID')?.touched || submitted)"
+                                class="text-danger small">
+                                Branch is required
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="font-weight: 500;color:#264966">Business Location <span
+                                    class="mandatoryFields">*</span></label>
+                            <!-- <select class="form-select" formControlName="BusinessLocation"
+                                [ngClass]="{'is-invalid': addDealForm.get('BusinessLocation')?.invalid && addDealForm.get('BusinessLocation')?.touched}">
+                                <option value="">-- Select Business Location --</option>
+                                <option *ngFor="let status of getBussLocLookup" [value]="status.BusinessLocationUID">
+                                    {{ status.BusinessLocation }}
+                                </option>
+
+                            </select>
+                            <div class="invalid-feedback">
+                                Business Location is required
+                            </div> -->
+                            <ng-select formControlName="BusinessLocationUID" [items]="getBussLocLookup"
+                                class="form-select" bindLabel="BusinessLocation" bindValue="BusinessLocationUID"
+                                [ngClass]="{'is-invalid': addDealForm.get('BusinessLocationUID')?.invalid && (addDealForm.get('BusinessLocationUID')?.touched || submitted)}">
+                            </ng-select>
+
+                            <div *ngIf="addDealForm.get('BusinessLocationUID')?.invalid && (addDealForm.get('BusinessLocationUID')?.touched || submitted)"
+                                class="text-danger small">
+                                BusinessLocation is required
+                            </div>
+
+                        </div>
+
+
+
+                    </div>
+                    <div class="row">
+
+                        <!-- <div class="col-md-6 mb-3">
+                            <label class="form-label" style="font-weight: 500;color:#264966">Business Realization Month
+                                <span class="mandatoryFields">*</span></label>
+                            <input type="date" class="form-control" formControlName="BusinessRealizationMonth"
+                                placeholder="Enter BusinessRealizationMonth"
+                                [ngClass]="{'is-invalid': addDealForm.get('BusinessRealizationMonth')?.invalid && (addDealForm.get('BusinessRealizationMonth')?.touched || submitted)}">
+                            <div class="invalid-feedback">
+                                Business Realization Month is required
+                            </div>
+                            <div *ngIf="addDealForm.get('BusinessRealizationMonth')?.invalid && (addDealForm.get('BusinessRealizationMonth')?.touched || submitted)"
+                                class="text-danger small">
+                                Business Realization Month is required
+                            </div>
+                        </div> -->
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="font-weight: 500;color:#264966">Expected Close Date <span
+                                    class="mandatoryFields">*</span></label>
+                            <input type="date" class="form-control" formControlName="ExpectedCloseDate"
+                                placeholder="Enter CustomerValue"
+                                [ngClass]="{'is-invalid': addDealForm.get('ExpectedCloseDate')?.invalid && addDealForm.get('ExpectedCloseDate')?.touched}">
+                            <div class="invalid-feedback">
+                                Expected Close Date is required
+                            </div>
+                        </div>
+
+
+
+
+
+                    </div>
+
+                    <div class="row" style="display: none;">
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="font-weight: 500;color:#264966">Age(days) </label>
+                            <input type="number" class="form-control" formControlName="Age"
+                                placeholder="Enter Age(days)"
+                                [ngClass]="{'is-invalid': addDealForm.get('Age')?.invalid && (addDealForm.get('Age')?.touched || submitted)}">
+
+                            <div *ngIf="addDealForm.get('Age')?.invalid && (addDealForm.get('Age')?.touched || submitted)"
+                                class="text-danger small">
+                                Age is required
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="font-weight: 500;color:#264966">Actual Closed Date</label>
+                            <input type="date" class="form-control" formControlName="ActualClosedDate"
+                                placeholder="Enter ActualClosedDate"
+                                [ngClass]="{'is-invalid': addDealForm.get('ActualClosedDate')?.invalid && addDealForm.get('ActualClosedDate')?.touched}">
+                            <div class="invalid-feedback">
+                                Actual Closed Date is required
+                            </div>
+                        </div>
+
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="font-weight: 500;color:#264966">Business Type <span
+                                    class="mandatoryFields">*</span></label>
+                            <!-- <input type="text" class="form-control" formControlName="BusinesstType"
+                                placeholder="Enter BusinesstType"> -->
+                            <select class="form-select" formControlName="BusinesstType"
+                                [ngClass]="{'is-invalid': addDealForm.get('BusinesstType')?.invalid && (addDealForm.get('BusinesstType')?.touched || submitted)}">
+                                <option value="">-- Select Business Type --</option>
+                                <option *ngFor="let status of BusinessTypeList" [value]="status.BusinesstType">
+                                    {{ status.BusinesstType }}
+                                </option>
+
+                            </select>
+
+                            <div *ngIf="addDealForm.get('BusinesstType')?.invalid && (addDealForm.get('BusinesstType')?.touched || submitted)"
+                                class="text-danger small">
+                                Businesst Type is required
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="font-weight: 500;color:#264966">Industry Type <span
+                                    class="mandatoryFields">*</span></label>
+
+                            <select class="form-select" formControlName="IndustryTypeUID"
+                                [ngClass]="{'is-invalid': addDealForm.get('IndustryTypeUID')?.invalid && (addDealForm.get('IndustryTypeUID')?.touched || submitted)}">
+                                <option value="">-- Select Industry Type --</option>
+                                <option *ngFor="let status of getIndustryTypeLookupList"
+                                    [value]="status.IndustryTypeUID">
+                                    {{ status.IndustryType }}
+                                </option>
+
+                            </select>
+
+                            <div *ngIf="addDealForm.get('IndustryTypeUID')?.invalid && (addDealForm.get('IndustryTypeUID')?.touched || submitted)"
+                                class="text-danger small">
+                                Industry Type is required
+                            </div>
+                        </div>
+
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="font-weight: 500;color:#264966">Commodity </label>
+                            <input type="text" class="form-control" formControlName="Commodity"
+                                placeholder="Enter Commodity">
+
+
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="font-weight: 500;color:#264966">Cargo Type </label>
+
+                            <select class="form-select" formControlName="CargoTypeUID">
+                                <option value="0">-- Select Cargo --</option>
+                                <option *ngFor="let status of CargoTypeLookupList" [value]="status.CargoTypeUID">
+                                    {{ status.CargoType }}
+                                </option>
+
+                            </select>
+
+
+                        </div>
+
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="font-weight: 500;color:#264966">Rating <span
+                                    class="mandatoryFields">*</span></label>
+                            <!-- <input type="datetime" class="form-control" formControlName="Rating"
+                                placeholder="Enter Rating"> -->
+                            <select class="form-select" formControlName="Rating"
+                                [ngClass]="{'is-invalid': addDealForm.get('Rating')?.invalid && (addDealForm.get('Rating')?.touched || submitted)}">
+                                <option value="">-- Select Rating--</option>
+                                <option *ngFor="let status of RatingList" [value]="status.Rating">
+                                    {{ status.Rating }}
+                                </option>
+
+                            </select>
+
+                            <div *ngIf="addDealForm.get('Rating')?.invalid && (addDealForm.get('Rating')?.touched || submitted)"
+                                class="text-danger small">
+                                Rating is required
+                            </div>
+                        </div>
+                        <!-- <div class="col-md-6 mb-3">
+                            <label class="form-label">Deal Status</label>
+                            <input type="text" class="form-control" formControlName="DealStatus"
+                                placeholder="Enter DealStatus"
+                                [ngClass]="{'is-invalid': addDealForm.get('DealStatus')?.invalid && addDealForm.get('DealStatus')?.touched}">
+                            <div class="invalid-feedback">
+                                Deal Status is required
+                            </div>
+                        </div> -->
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="font-weight: 500;color:#264966">Deal Status <span
+                                    class="mandatoryFields">*</span></label>
+                            <!-- <input type="text" class="form-control" formControlName="DealStatus"
+                                placeholder="Enter DealStatus"> -->
+
+                            <select class="form-select" formControlName="DealStatus"
+                                [ngClass]="{'is-invalid': addDealForm.get('DealStatus')?.invalid && (addDealForm.get('DealStatus')?.touched || submitted)}">
+                                <option value="">-- Select Deal Status--</option>
+                                <option *ngFor="let status of dealStatus" [value]="status.DealStatus">
+                                    {{ status.DealStatus }}
+                                </option>
+
+                            </select>
+                            <!-- <div class="invalid-feedback">
+                                Deal Status is required
+                            </div> -->
+                            <div *ngIf="addDealForm.get('DealStatus')?.invalid && (addDealForm.get('DealStatus')?.touched || submitted)"
+                                class="text-danger small">
+                                Deal Status is required
+                            </div>
+                        </div>
+
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="font-weight: 500;color:#264966">Probability(%) <span
+                                    class="mandatoryFields">*</span></label>
+                            <input type="number" class="form-control" formControlName="Probability"
+                                placeholder="Enter Probability"
+                                [ngClass]="{'is-invalid': addDealForm.get('Probability')?.invalid && (addDealForm.get('Probability')?.touched || submitted)}">
+
+                            <div *ngIf="addDealForm.get('Probability')?.invalid && (addDealForm.get('Probability')?.touched || submitted)"
+                                class="text-danger small">
+                                Probability(%) is required
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="font-weight: 500;color:#264966">Source <span
+                                    class="mandatoryFields">*</span></label>
+
+
+                            <select class="form-select" formControlName="SourceUID"
+                                [ngClass]="{'is-invalid': addDealForm.get('SourceUID')?.invalid && (addDealForm.get('SourceUID')?.touched || submitted)}">
+                                <option value="">-- Select Source--</option>
+                                <option *ngFor="let status of getSourLookup" [value]="status.SourceUID">
+                                    {{ status.SourceDescription }}
+                                </option>
+
+                            </select>
+
+                            <div *ngIf="addDealForm.get('SourceUID')?.invalid && (addDealForm.get('SourceUID')?.touched || submitted)"
+                                class="text-danger small">
+                                Source is required
+                            </div>
+                        </div>
+
+                    </div>
+                    <div class="row">
+                        <!-- <div class="col-md-6 mb-3">
+                            <label class="form-label">Age(days)</label>
+                            <input type="number" class="form-control" formControlName="Age"
+                                placeholder="Enter Age(days)"
+                                [ngClass]="{'is-invalid': addDealForm.get('Age')?.invalid && addDealForm.get('Age')?.touched}">
+                            <div class="invalid-feedback">
+                                Age is required
+                            </div>
+                        </div> -->
+                        <div class="col-md-6 mb-3" style="display: none;">
+                            <label class="form-label">Last Activity Date</label>
+                            <input type="date" class="form-control" formControlName="LastActivityDate"
+                                placeholder="Enter RecentNote"
+                                [ngClass]="{'is-invalid': addDealForm.get('LastActivityDate')?.invalid && addDealForm.get('LastActivityDate')?.touched}">
+                            <div class="invalid-feedback">
+                                Last Activity Date is required
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3" style="display: none;">
+                            <label class="form-label">CreatedBy UID</label>
+                            <input type="hidden" class="form-control" formControlName="CreatedByUID"
+                                placeholder="Enter CreatedByUID"
+                                [ngClass]="{'is-invalid': addDealForm.get('CreatedByUID')?.invalid && addDealForm.get('CreatedByUID')?.touched}">
+                            <div class="invalid-feedback">
+                                CreatedBy UID is required
+                            </div>
+                        </div>
+
+                    </div>
+                    <div class="row">
+
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="font-weight: 500;color:#264966">Remarks </label>
+                            <!-- <input type="text" class="form-control" formControlName="RecentNote"> -->
+                            <textarea class="form-control" formControlName="RecentNote"
+                                placeholder="Enter RecentNote"> </textarea>
+
+
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="font-weight: 500;color:#264966">Payment Status <span
+                                    class="mandatoryFields">*</span></label>
+
+                            <select class="form-select" formControlName="PaymentStatus"
+                                [ngClass]="{'is-invalid': addDealForm.get('PaymentStatus')?.invalid && (addDealForm.get('PaymentStatus')?.touched || submitted)}">
+                                <option value="">-- Select Payment Status --</option>
+                                <option *ngFor="let status of paymentStatus" [value]="status.PaymentStatus">
+                                    {{ status.PaymentStatus }}
+                                </option>
+
+                            </select>
+
+                            <div *ngIf="addDealForm.get('PaymentStatus')?.invalid && (addDealForm.get('PaymentStatus')?.touched || submitted)"
+                                class="text-danger small">
+                                Payment Status is required
+                            </div>
+                        </div>
+
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3 d-flex align-items-center">
+                            <label class="form-label me-2" style="font-weight: 500;color:#264966">IsActive</label>
+                            <input type="checkbox" formControlName="IsActive">
+                        </div>
+
+                        <div class="col-md-6 mb-3" style="display: none;">
+                            <label class="form-label" style="font-weight: 500;color:#264966">Lost Reason</label>
+
+                            <select class="form-select" formControlName="LostReasonUID"
+                                [ngClass]="{'is-invalid': addDealForm.get('LostReasonUID')?.invalid && (addDealForm.get('LostReasonUID')?.touched || submitted)}">
+                                <option value=0>-- Select LostReason--</option>
+                                <option *ngFor="let status of getLossReasLookup" [value]="status.LostReasonUID">
+                                    {{ status.LostReason }}
+                                </option>
+
+                            </select>
+
+                            <div *ngIf="addDealForm.get('LostReasonUID')?.invalid && (addDealForm.get('LostReasonUID')?.touched || submitted)"
+                                class="text-danger small">
+                                Lost Reason is required
+                            </div>
+                        </div>
+
+
+
+                    </div>
+
+
+                </form>
+
+
+            </div>
+            <div class="modal-footer">
+
+
+                <button type="button" class="btn btn-outline-secondary"
+                    (click)="closeProgrammatically()">Cancel</button>
+                <button type="submit" class="btn btn-success" (click)="insertDeal()">Add</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- add Deal Modal-end -->
+
+
+
+<!-- update Deal Modal-starts -->
+<div class="modal fade" id="updateDealModal" tabindex="-1" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-right modal-dialog-centered modal-lg">
+        <div class="modal-content shadow-lg border-0 rounded-2">
+            <div class="modal-header rounded-top-2">
+                <h5 class="modal-title" id="myModalLabel"><span style="color: #264966;;font-size:14px">Update
+                        Deals</span></h5>
+
+                <button type="button" class="btn-close btn-close-red" (click)="closeProgrammatically()"></button>
+
+            </div>
+
+
+            <div class="modal-body">
+                <form [formGroup]="updateDealForm" class="form-grid" (ngSubmit)="updateDeal()">
+
+                    <!-- Name -->
+                    <div class="row col-lg-12">
+
+                        <div class="mb-3 col-lg-6">
+                            <label class="form-label" style="font-weight: 500;color:#264966">Deal Name <span
+                                    class="mandatoryFields">*</span> </label>
+                            <input type="text" class="form-control " formControlName="DealName"
+                                placeholder="Enter Deal Name">
+                        </div>
+                        <div class="mb-3 col-lg-6" style="display: none;">
+                            <label class="form-label" style="font-weight: 500;color:#264966">Deal UID</label>
+                            <input type="hidden" class="form-control " formControlName="DealUID"
+                                placeholder="Enter Deal Name">
+                        </div>
+                        <div class="mb-3 col-lg-6" style="padding-left: 24px;">
+                            <label class="form-label" style="font-weight: 500;color:#264966">Currency <span
+                                    class="mandatoryFields">*</span></label>
+
+                            <select class="form-select" formControlName="Currency">
+                                <option value="">-- Select Currency--</option>
+                                <option *ngFor="let status of CurrencyList" [value]="status.Currency">
+                                    {{ status.Currency }}
+                                </option>
+
+                            </select>
+                        </div>
+
+
+
+                    </div>
+
+
+                    <!-- Contact -->
+
+                    <!-- Mobile & Work Numbers -->
+                    <div class="row">
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="font-weight: 500;color:#264966">Deal Value <span
+                                    class="mandatoryFields">*</span></label>
+                            <input type="number" class="form-control" formControlName="DealValue"
+                                placeholder="Enter Deal Value">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="font-weight: 500;color:#264966">Customer Value <span
+                                    class="mandatoryFields">*</span></label>
+                            <input type="number" class="form-control" formControlName="CustomerValue"
+                                placeholder="Enter CustomerValue">
+                        </div>
+
+
+
+
+                    </div>
+
+
+                    <div class="row">
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="font-weight: 500;color:#264966">Deal Tenure <span
+                                    class="mandatoryFields">*</span></label>
+                            <!-- <input type="text" class="form-control" formControlName="DealTenure"
+                                placeholder="Enter DealTenure"> -->
+                            <select class="form-select" formControlName="DealTenure">
+                                <option value="">-- Select Deal Tenure --</option>
+                                <option *ngFor="let status of DealTenureList" [value]="status.DealTenure">
+                                    {{ status.DealTenure }}
+                                </option>
+
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="font-weight: 500;color:#264966">Deal Stage <span
+                                    class="mandatoryFields">*</span></label>
+
+                            <select class="form-select" formControlName="DealStageUID"
+                                (change)="ChangeDealStage($event)">
+                                <option value="">-- Select Deal Tenure --</option>
+                                <option *ngFor="let status of getDealStagesLookupList" [value]="status.StatusUID">
+                                    {{ status.StatusName }}
+                                </option>
+
+                            </select>
+                        </div>
+
+                    </div>
+
+
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="font-weight: 500;color:#264966">Account <span
+                                    class="mandatoryFields">*</span></label>
+                            <!-- <input type="text" class="form-control" formControlName="CustomerUID"
+                                placeholder="Enter CustomerUID"> -->
+                            <!-- <select class="form-select" formControlName="CustomerUID"
+                                (change)="onCustomerChange($event.target.value)"
+                                [ngClass]="{'is-invalid': updateDealForm.get('CustomerUID')?.invalid && updateDealForm.get('CustomerUID')?.touched}">
+                                <option value="">-- Select Customer --</option>
+                                <option *ngFor="let status of getAccountLookupList" [value]="status.CustomerUID">
+                                    {{ status.CustomerName }}
+                                </option>
+
+                            </select> -->
+                            <ng-select formControlName="CustomerUID" [items]="getAccountLookupList" class="form-select"
+                                bindLabel="CustomerName" bindValue="CustomerUID" (change)="onCustomerChangeEdit($event)"
+                                [ngClass]="{'is-invalid': updateDealForm.get('CustomerUID')?.invalid && (updateDealForm.get('CustomerUID')?.touched || submitted)}">
+                            </ng-select>
+                            <div *ngIf="updateDealForm.get('CustomerUID')?.invalid && (updateDealForm.get('CustomerUID')?.touched || submitted)"
+                                class="text-danger small">
+                                Custmer is required
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="font-weight: 500;color:#264966">Contact <span
+                                    class="mandatoryFields">*</span></label>
+
+                            <!-- <select class="form-select" formControlName="ContactUID"
+                                [ngClass]="{'is-invalid': updateDealForm.get('ContactUID')?.invalid && updateDealForm.get('ContactUID')?.touched}">
+                                <option value="">-- Select Contact --</option>
+                                <option *ngFor="let status of ContactLookupList" [value]="status.ContactUID">
+                                    {{ status.ContactPersonName }}
+                                </option>
+
+                            </select>
+                              <div class="invalid-feedback">
+                                Contact is required
+                            </div> -->
+                            <ng-select formControlName="ContactUID" [items]="ContactLookupList" class="form-select"
+                                bindLabel="ContactPersonName" bindValue="ContactUID"
+                                [ngClass]="{'is-invalid': updateDealForm.get('ContactUID')?.invalid && (updateDealForm.get('ContactUID')?.touched || submitted)}">
+                            </ng-select>
+                            <div *ngIf="updateDealForm.get('ContactUID')?.invalid && (updateDealForm.get('ContactUID')?.touched || submitted)"
+                                class="text-danger small">
+                                Contact is required
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="font-weight: 500;color:#264966">Sales Owner <span
+                                    class="mandatoryFields">*</span></label>
+
+                            <ng-select formControlName="SalesOwnerUID" [items]="getSalesOwnerList" class="form-select"
+                                bindLabel="ResourceName" bindValue="ResourceUID"
+                                [ngClass]="{'is-invalid': addDealForm.get('SalesOwnerUID')?.invalid && (addDealForm.get('SalesOwnerUID')?.touched || submitted)}">
+                            </ng-select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="font-weight: 500;color:#264966">Lead Generator <span
+                                    class="mandatoryFields">*</span></label>
+                            <ng-select formControlName="LeadGeneratorUID" [items]="getLeadGeneratorList"
+                                class="form-select" bindLabel="ResourceName" bindValue="ResourceUID"
+                                [ngClass]="{'is-invalid': addDealForm.get('LeadGeneratorUID')?.invalid && (addDealForm.get('LeadGeneratorUID')?.touched || submitted)}">
+                            </ng-select>
+
+                        </div>
+
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="font-weight: 500;color:#264966">Cross Selling Owner </label>
+                            <ng-select formControlName="CrossSellingOwnerUID" [items]="getCrossSellingOwnerList"
+                                class="form-select" bindLabel="ResourceName" bindValue="ResourceUID">
+                            </ng-select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="font-weight: 500;color:#264966">Cross Selling Weightage(%)
+                                </label>
+                            <input type="number" class="form-control" formControlName="CrossSellingWeightage"
+                                placeholder="Enter CrossSellingWeightage%">
+                        </div>
+
+                    </div>
+                    <div class="row">
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="font-weight: 500;color:#264966">Division <span
+                                    class="mandatoryFields">*</span></label>
+
+                            <!-- <select class="form-select" formControlName="DivisionUID"
+                                (change)="onDivisionChange($event.target.value)"
+                                [ngClass]="{'is-invalid': updateDealForm.get('DivisionUID')?.invalid && updateDealForm.get('DivisionUID')?.touched}">
+                                <option value="">-- Select Division --</option>
+                                <option *ngFor="let status of getDivisionLookupList" [value]="status.DivisionUID">
+                                    {{ status.DivisionName }}
+                                </option>
+
+                            </select>
+                            <div class="invalid-feedback">
+                                Division is required
+                            </div> -->
+                            <ng-select formControlName="DivisionUID" [items]="getDivisionLookupList" class="form-select"
+                                bindLabel="DivisionName" bindValue="DivisionUID" (change)="onDivisionChangeEdit($event)"
+                                [ngClass]="{'is-invalid': updateDealForm.get('DivisionUID')?.invalid && (updateDealForm.get('DivisionUID')?.touched || submitted)}">
+                            </ng-select>
+
+                            <div *ngIf="updateDealForm.get('DivisionUID')?.invalid && (updateDealForm.get('DivisionUID')?.touched || submitted)"
+                                class="text-danger small">
+                                Division is required
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="font-weight: 500;color:#264966">SubDivision <span
+                                    class="mandatoryFields">*</span></label>
+
+                            <!-- <select class="form-select" formControlName="SubDivisionUID">
+                                <option value="">-- Select Sub Division --</option>
+                                <option *ngFor="let status of getSubDivisionLookupList" [value]="status.SubDivisionUID">
+                                    {{ status.SubDivisionName }}
+                                </option>
+
+                            </select> -->
+                            <ng-select formControlName="SubDivisionUID" [items]="getSubDivisionLookupList"
+                                class="form-select" bindLabel="SubDivisionName" bindValue="SubDivisionUID"
+                                [ngClass]="{'is-invalid': updateDealForm.get('SubDivisionUID')?.invalid && (updateDealForm.get('SubDivisionUID')?.touched || submitted)}">
+                            </ng-select>
+
+                            <div *ngIf="updateDealForm.get('SubDivisionUID')?.invalid && (updateDealForm.get('SubDivisionUID')?.touched || submitted)"
+                                class="text-danger small">
+                                Sub Division is required
+                            </div>
+                        </div>
+
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="font-weight: 500;color:#264966">Branch <span
+                                    class="mandatoryFields">*</span></label>
+
+                            <!-- <select class="form-select" formControlName="BranchUID">
+                                <option value="">-- Select Branch --</option>
+                                <option *ngFor="let status of getBranchLookupList" [value]="status.BranchUID">
+                                    {{ status.BranchName }}
+                                </option>
+
+                            </select> -->
+                            <ng-select formControlName="BranchUID" [items]="getBranchLookupList" class="form-select"
+                                bindLabel="BranchName" bindValue="BranchUID"
+                                [ngClass]="{'is-invalid': updateDealForm.get('BranchUID')?.invalid && (updateDealForm.get('BranchUID')?.touched || submitted)}">
+                            </ng-select>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="font-weight: 500;color:#264966">Business Location <span
+                                    class="mandatoryFields">*</span></label>
+                            <!-- <select class="form-select" formControlName="BusinessLocationUID"
+                                [ngClass]="{'is-invalid': updateDealForm.get('BusinessLocationUID')?.invalid && updateDealForm.get('BusinessLocationUID')?.touched}">
+                                <option value="">-- Select Business Location --</option>
+                                <option *ngFor="let status of getBussLocLookup" [value]="status.BusinessLocationUID">
+                                    {{ status.BusinessLocation }}
+                                </option>
+
+                            </select> -->
+                            <ng-select formControlName="BusinessLocationUID" [items]="getBussLocLookup"
+                                class="form-select" bindLabel="BusinessLocation" bindValue="BusinessLocationUID"
+                                [ngClass]="{'is-invalid': updateDealForm.get('BusinessLocationUID')?.invalid && (updateDealForm.get('BusinessLocationUID')?.touched || submitted)}">
+                            </ng-select>
+                            <!-- <div class="invalid-feedback">
+                                Business Location is required
+                            </div> -->
+
+                        </div>
+
+
+
+                    </div>
+                    <div class="row">
+
+
+                        <div class="col-md-6 mb-3" style="display: none;">
+                            <label class="form-label">Deal Stage Updated DateTime</label>
+                            <input type="date" class="form-control" formControlName="DealStageUpdatedDateTime">
+                        </div>
+                        <div class="col-md-6 mb-3" style="display: none;">
+                            <label class="form-label">CreatedBy UID</label>
+                            <input type="text" class="form-control" formControlName="CreatedByUID"
+                                placeholder="Enter CreatedByUID">
+                        </div>
+
+
+
+                    </div>
+                    <div class="row">
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="font-weight: 500;color:#264966">Business Realization
+                                Month</label>
+                            <input type="date" class="form-control" formControlName="BusinessRealizationMonth"
+                                placeholder="Enter BusinessRealizationMonth">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="font-weight: 500;color:#264966">Payment Status <span
+                                    class="mandatoryFields">*</span></label>
+                            <!-- <input type="text" class="form-control" formControlName="PaymentStatus"
+                                placeholder="Enter PaymentStatus"> -->
+                            <select class="form-select" formControlName="PaymentStatus"
+                                [ngClass]="{'is-invalid': updateDealForm.get('PaymentStatus')?.invalid && updateDealForm.get('PaymentStatus')?.touched}">
+                                <option value="">-- Select Payment Status --</option>
+                                <option *ngFor="let status of paymentStatus" [value]="status.PaymentStatus">
+                                    {{ status.PaymentStatus }}
+                                </option>
+
+                            </select>
+                            <div class="invalid-feedback">
+                                Payment Status is required
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="font-weight: 500;color:#264966">Business Type <span
+                                    class="mandatoryFields">*</span></label>
+                            <!-- <input type="text" class="form-control" formControlName="BusinesstType"
+                                placeholder="Enter BusinesstType"> -->
+                            <select class="form-select" formControlName="BusinesstType">
+                                <option value="">-- Select Business Type --</option>
+                                <option *ngFor="let status of BusinessTypeList" [value]="status.BusinesstType">
+                                    {{ status.BusinesstType }}
+                                </option>
+
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="font-weight: 500;color:#264966">Industry Type <span
+                                    class="mandatoryFields">*</span></label>
+
+                            <select class="form-select" formControlName="IndustryTypeUID">
+                                <option value="">-- Select Industry Type --</option>
+                                <option *ngFor="let status of getIndustryTypeLookupList"
+                                    [value]="status.IndustryTypeUID">
+                                    {{ status.IndustryType }}
+                                </option>
+
+                            </select>
+                        </div>
+
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="font-weight: 500;color:#264966">Commodity </label>
+                            <input type="text" class="form-control" formControlName="Commodity"
+                                placeholder="Enter Commodity">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="font-weight: 500;color:#264966">Cargo Type</label>
+
+                            <select class="form-select" formControlName="CargoTypeUID">
+                                <option value="0">-- Select Cargo --</option>
+                                <option *ngFor="let status of CargoTypeLookupList" [value]="status.CargoTypeUID">
+                                    {{ status.CargoType }}
+                                </option>
+
+                            </select>
+                        </div>
+
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="font-weight: 500;color:#264966">Rating <span
+                                    class="mandatoryFields">*</span></label>
+                            <!-- <input type="datetime" class="form-control" formControlName="Rating"
+                                placeholder="Enter Rating"> -->
+                            <select class="form-select" formControlName="Rating">
+                                <option value="">-- Select Rating--</option>
+                                <option *ngFor="let status of RatingList" [value]="status.Rating">
+                                    {{ status.Rating }}
+                                </option>
+
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="font-weight: 500;color:#264966">Deal Status <span
+                                    class="mandatoryFields">*</span></label>
+                            <!-- <input type="text" class="form-control" formControlName="DealStatus"
+                                placeholder="Enter DealStatus"> -->
+
+                            <select class="form-select" formControlName="DealStatus"
+                                [ngClass]="{'is-invalid': updateDealForm.get('DealStatus')?.invalid && updateDealForm.get('DealStatus')?.touched}">
+                                <option value="">-- Select Deal Status--</option>
+                                <option *ngFor="let status of dealStatus" [value]="status.DealStatus">
+                                    {{ status.DealStatus }}
+                                </option>
+
+                            </select>
+                            <div class="invalid-feedback">
+                                Deal Status is required
+                            </div>
+
+
+                        </div>
+
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="font-weight: 500;color:#264966">Probability(%) <span
+                                    class="mandatoryFields">*</span></label>
+                            <input type="number" class="form-control" formControlName="Probability"
+                                placeholder="Enter Probability">
+                        </div>
+                        <!-- <div class="col-md-6 mb-3">
+                            <label class="form-label">Source</label>
+                            <input type="text" class="form-control" formControlName="Source" placeholder="Enter Source">
+                        </div> -->
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="font-weight: 500;color:#264966">Source <span
+                                    class="mandatoryFields">*</span></label>
+
+
+                            <select class="form-select" formControlName="SourceUID"
+                                [ngClass]="{'is-invalid': updateDealForm.get('SourceUID')?.invalid && updateDealForm.get('SourceUID')?.touched}">
+                                <option value="">-- Select Source--</option>
+                                <option *ngFor="let status of getSourLookup" [value]="status.SourceUID">
+                                    {{ status.SourceDescription }}
+                                </option>
+
+                            </select>
+                            <div class="invalid-feedback">
+                                Source is required
+                            </div>
+                        </div>
+
+
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="font-weight: 500;color:#264966">Expected Close Date <span
+                                    class="mandatoryFields">*</span></label>
+                            <input type="date" class="form-control" formControlName="ExpectedCloseDate"
+                                placeholder="Enter CustomerValue">
+                        </div>
+
+                        <!-- <div class="col-md-6 mb-3">
+                            <label class="form-label">Lost Reason</label>
+                            <input type="text" class="form-control" formControlName="LostReason"
+                                placeholder="Enter Age(days)">
+                        </div> -->
+                        <div class="col-md-6 mb-3" *ngIf="this.DealStageVariable==7">
+                            <label class="form-label">Lost Reason <span class="mandatoryFields">*</span></label>
+
+                            <select class="form-select" formControlName="LostReasonUID"
+                                [ngClass]="{'is-invalid': updateDealForm.get('LostReasonUID')?.invalid && updateDealForm.get('LostReasonUID')?.touched}">
+                                <option value="">-- Select LostReason--</option>
+                                <option *ngFor="let status of getLossReasLookup" [value]="status.LostReasonUID">
+                                    {{ status.LostReason }}
+                                </option>
+
+                            </select>
+                            <div class="invalid-feedback">
+                                Lost Reason is required
+                            </div>
+
+                        </div>
+                        <div class="col-md-6 mb-3" *ngIf="this.DealStageVariable!=7">
+                            <label class="form-label" style="font-weight: 500;color:#264966">Lost Reason</label>
+
+                            <select class="form-select" formControlName="LostReasonUID">
+                                <option value="0">-- Select LostReason--</option>
+                                <option *ngFor="let status of getLossReasLookup" [value]="status.LostReasonUID">
+                                    {{ status.LostReason }}
+                                </option>
+
+                            </select>
+                        </div>
+
+
+
+                    </div>
+                    <div class="row">
+                        <!-- <div class="col-md-6 mb-3">
+                            <label class="form-label">Age(days)</label>
+                            <input type="text" formControlName="Age"  class="form-control" 
+                                placeholder="Enter Age(days)">
+                        </div> -->
+
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label" style="font-weight: 500;color:#264966">Remarks </label>
+
+                            <textarea class="form-control" formControlName="RecentNote"
+                                placeholder="Enter RecentNote"> </textarea>
+                        </div>
+                        <div class="col-md-6 mb-3 d-flex align-items-center">
+                            <label class="form-label me-2" style="font-weight: 500;color:#264966">IsActive</label>
+                            <input type="checkbox" formControlName="IsActive">
+                        </div>
+
+
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3" style="display: none;">
+                            <label class="form-label">LastActivityDate</label>
+                            <input type="date" class="form-control" formControlName="LastActivityDate"
+                                placeholder="Enter RecentNote">
+                        </div>
+
+                        <div class="col-md-6 mb-3" style="display: none;">
+                            <label class="form-label">Actual Closed Date</label>
+                            <input type="date" class="form-control" formControlName="ActualClosedDate"
+                                placeholder="Enter ActualClosedDate">
+                        </div>
+
+                    </div>
+
+
+                </form>
+
+            </div>
+            <div class="modal-footer">
+
+
+                <button type="button" class="btn btn-outline-secondary"
+                    (click)="closeProgrammatically()">Cancel</button>
+                <button type="button" class="btn btn-success" (click)="updateDeal()">Update</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- update Deal Modal-end -->
+
+<!-- update Deal Modal-starts -->
+<div class="modal fade" id="updateBusinessRealModal" tabindex="-1" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sg">
+        <div class="modal-content shadow-lg border-0 rounded-2">
+            <div class="modal-header rounded-top-2">
+                <h5 class="modal-title" id="myModalLabel"><span style="color: #264966;;font-size:14px">Update
+                        Business Realization month</span></h5>
+
+                <button type="button" class="btn-close btn-close-red" (click)="closeProgrammatically()"></button>
+
+            </div>
+
+
+            <div class="modal-body">
+                <form [formGroup]="updateBusinessRealMonForm" class="form-grid" (ngSubmit)="updateBusinessReal()">
+
+                    <!-- Name -->
+                    <div class="row col-lg-12">
+
+                        <div class="mb-3 col-lg-6">
+                            <label class="form-label" style="font-weight: 500;color:#264966">Business Realization Month <span
+                                    class="mandatoryFields">*</span> </label>
+                       
+                        </div>
+                         <div class="mb-3 col-lg-6">
+                           
+                            <input type="date" class="form-control" formControlName="businessRealMon" style=" font-size: .7rem;">
+                        </div>
+
+                
+                    </div>
+
+
+                </form>
+
+            </div>
+            <div class="modal-footer">
+
+
+                <button type="button" class="btn btn-outline-secondary"
+                    (click)="closeProgrammatically()">Cancel</button>
+                <button type="button" class="btn btn-success" (click)="updateBusinessReal()">Update</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- update Deal Modal-end -->
+
+
+
+<div class="table-container" *ngIf="this.dealStageList==false">
+    <table class="modern-table">
+        <thead>
+            <tr>
+                <th>DealName</th>
+                <th>Currency</th>
+                <th>DealValue</th>
+                <th>DealTenure</th>
+                <th>DealStage</th>
+                <th>AccountName</th>
+                <th>ContactName</th>
+                <th>Lead_Generator</th>
+                <th>Division</th>
+                <th>SubDivision</th>
+                  <th>RFQ Won</th>
+                <th>Business Realized </th>
+
+                <th>
+                    Action
+                </th>
+
+
+            </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let contact of listResult">
+                <td style="text-align: left;">{{ contact.DealName }}</td>
+                <td>{{ contact.Currency }}</td>
+                <td style="text-align: right;">{{ contact.DealValue }}</td>
+                <td>{{ contact.DealTenure }}</td>
+                <td>{{ contact.DealStage }}</td>
+                <td style="text-align: left;">{{ contact.CustomerName}}</td>
+                <td style="text-align: left;">{{ contact.ContactPersonName}}</td>
+                <td style="text-align: left;">{{ contact.LeadGenerator }}</td>
+                <td>{{ contact.Division }}</td>
+
+                <td>{{ contact.SubDivision}}</td>
+                              <td style="text-align: center;">{{ contact.RFQWonDate | date:'dd-MMM-yyyy' }}</td>
+                <td style="text-align: center;">{{ contact.BusinessRealizationMonth | date:'dd-MMM-yyyy' }}</td>
+
+
+
+
+                <td class="action-bar">
+                    <!-- Date -->
+                    <button class="action-btn edit" *ngIf="this.menuSummaryEdit==true" (click)="editBusinessRealMonth(contact.DealUID,contact.RFQWonDate)" title="Edit">
+                        <i class='bx bx-calendar-edit'></i>
+                    </button>
+
+                
+
+                </td>
+
+
+            </tr>
+
+
+        </tbody>
+    </table>
+
+    <div class="pagination" *ngIf="listResultLength > 0">
+        <button class="pagination-btn" [disabled]="currentPage === 1" (click)="onFirstPage()">
+            << </button>
+                <button class="pagination-btn" [disabled]="currentPage === 1" (click)="onPreviousPage()">
+                    < </button>
+                        <span class="pagination-info">Page {{ currentPage }} of {{ totalPages }}</span>
+                        <button class="pagination-btn" [disabled]="currentPage === totalPages" (click)="onNextPage()"> >
+                        </button>
+                        <button class="pagination-btn" [disabled]="currentPage === totalPages" (click)="onLastPage()">
+                            >> </button>
+                        <div class="page-numbers">
+                            <button *ngFor="let page of getPageNumbers()" [class.active]="page === currentPage"
+                                (click)="goToPage(page)">{{ page }}</button>
+                        </div>
+    </div>
+</div>
+
+
+
+
+<div class="stepper" *ngIf="this.dealStageList==true">
+    <div class="step" *ngFor="let item of dealStageBarDetails; let i = index">
+        <!-- Circle with number -->
+        <div class="circle" [ngClass]="{
+        'completed': item.IsCompleted && !item.IsCurrent,
+        'current': item.IsCurrent,
+        'upcoming': !item.IsCompleted && !item.IsCurrent
+      }" (click)="onStageClick(item)">
+            {{ i + 1 }}
+        </div>
+
+        <!-- Stage text -->
+        <div class="label" [ngClass]="{
+          'label-completed': item.IsCompleted,
+          'label-current': item.IsCurrent,
+          'label-upcoming': !item.IsCompleted && !item.IsCurrent
+         }" (click)="onStageClick(item)">
+            {{ item.DealStage }}
+        </div>
+
+        <!-- Connector line (not after last) -->
+        <div *ngIf="i < dealStageBarDetails.length - 1" class="line" [ngClass]="{
+        'line-done': item.IsCompleted || item.IsCurrent,
+        'line-upcoming': !item.IsCompleted && !item.IsCurrent
+      }"></div>
+    </div>
+</div>
+
+
+
+
+
+
+
+<div class="deal-container" *ngIf="this.dealStageList==true">
+    <!-- Pipeline -->
+
+    <!-- Header -->
+    <div class="deal-header" *ngFor="let item of dealStageListDetails">
+        <div class="deal-title">{{item.DealName}}</div>
+        <!-- <div class="deal-value">₹ {{item.DealValue}}</div> -->
+        <div><button type="button" class="btn btn-outline-secondary" (click)="closeDeal()">     Back</button></div>
+
+    </div>
+
+    <!-- Main Layout (2 columns like your screenshot) -->
+    <div class="deal-main">
+        <!-- Left Column -->
+        <div class="deal-details" *ngFor="let item of dealStageListDetails">
+            <!-- <div class="deal-card">
+                <div class="deal-label">Customer Name</div>
+
+                <input *ngIf="isEditing['customerName']" [(ngModel)]="dealStageListDetails.customerName"
+                    (blur)="toggleEdit('customerName')" class="deal-input" />
+
+             
+                <div *ngIf="!isEditing['customerName']" class="deal-info" (click)="toggleEdit('customerName')">
+                    {{ dealStageListDetails.customerName || 'Click to add' }}
+                </div>
+            </div> -->
+<!-- 
+            <div class="deal-card">
+                <div class="deal-label">Deal Name *</div>
+                <div class="deal-info">{{item.DealName}}</div>
+            </div> -->
+            <div class="deal-card">
+                <div class="deal-label">Currency</div>
+                <div class="deal-info">{{item.Currency}}</div>
+            </div>
+            <div class="deal-card">
+                <div class="deal-label">Deal Value </div>
+                <div class="deal-info">₹{{item.DealValue}}</div>
+            </div>
+            <div class="deal-card">
+                <div class="deal-label">Deal Tenure</div>
+                <div class="deal-info">{{item.DealTenure}}</div>
+            </div>
+            <div class="deal-card">
+                <div class="deal-label">Deal Current Stage</div>
+                <div class="deal-info">{{item.DealStage}}</div>
+            </div>
+            <div class="deal-card">
+                <div class="deal-label">Account Name</div>
+                <div class="deal-info">{{item.CustomerName}}</div>
+            </div>
+            <div class="deal-card">
+                <div class="deal-label">Contact Person</div>
+                <div class="deal-info">{{item.ContactPersonName}}</div>
+            </div>
+            <div class="deal-card">
+                <div class="deal-label">Sales Owner</div>
+                <div class="deal-info">{{item.SalesOwner}}</div>
+            </div>
+            <div class="deal-card">
+                <div class="deal-label">Lead Generated By</div>
+                <div class="deal-info">{{item.LeadGenerator}}</div>
+            </div>
+            <div class="deal-card">
+                <div class="deal-label">Division</div>
+                <div class="deal-info">{{item.Division}}</div>
+            </div>
+            <div class="deal-card">
+                <div class="deal-label">Sub Division</div>
+                <div class="deal-info">{{item.SubDivision}}</div>
+            </div>
+            <div class="deal-card">
+                <div class="deal-label">Branch</div>
+                <div class="deal-info">{{item.Branch}}</div>
+            </div>
+            <div class="deal-card">
+                <div class="deal-label">Business Location</div>
+                <div class="deal-info">{{item.BusinessLocation}}</div>
+            </div>
+
+
+            <div class="deal-card">
+                <div class="deal-label">Cross Selling Owner</div>
+                <div class="deal-info">{{item.CrossSellingOwner}}</div>
+            </div>
+            <div class="deal-card">
+                <div class="deal-label">Cross Selling Weightage%</div>
+                <div class="deal-info">{{item.CrossSellingWeightage}}</div>
+            </div>
+            <div class="deal-card">
+                <div class="deal-label">Probability (%)</div>
+                <div class="deal-info">{{item.Probability}}</div>
+            </div>
+            <div class="deal-card">
+                <div class="deal-label">Business Realization Month</div>
+                <div class="deal-info">{{item.BusinessRealizationMonth | date:'dd-MMM-yyyy'}}</div>
+            </div>
+
+            <div class="deal-card">
+                <div class="deal-label">Business Type</div>
+                <div class="deal-info">{{item.BusinesstType}}</div>
+            </div>
+            <div class="deal-card">
+                <div class="deal-label">Cargo Type</div>
+                <div class="deal-info">{{item.CargoType}}</div>
+            </div>
+
+            <div class="deal-card">
+                <div class="deal-label">Industry</div>
+                <div class="deal-info">{{item.IndustryType}}</div>
+            </div>
+            <div class="deal-card">
+                <div class="deal-label">Commodity</div>
+                <div class="deal-info">{{item.Commodity}}</div>
+            </div>
+
+
+            <div class="deal-card">
+                <div class="deal-label">Rating</div>
+                <div class="deal-info">{{item.Rating}}</div>
+            </div>
+            <div class="deal-card">
+                <div class="deal-label">Deal status</div>
+                <div class="deal-info">{{item.DealStatus}}</div>
+            </div>
+            <div class="deal-card">
+                <div class="deal-label">Expected Closing Date</div>
+                <div class="deal-info">{{item.ExpectedCloseDate  | date:'dd-MMM-yyyy'}}</div>
+            </div>
+            <div class="deal-card">
+                <div class="deal-label">Actual Closed Date</div>
+                <div class="deal-info">{{item.ActualClosedDate  | date:'dd-MMM-yyyy'}}</div>
+            </div>
+
+            <div class="deal-card">
+                <div class="deal-label">Lead Created Date</div>
+                <div class="deal-info">{{item.DealStageDetails[0].ActionDate  | date:'dd-MMM-yyyy' }}</div>
+            </div>
+             <div class="deal-card">
+                <div class="deal-label">RFQ Received Date</div>
+                <div class="deal-info">{{item.DealStageDetails[1].ActionDate | date:'dd-MMM-yyyy'
+                    }}</div>
+            </div>
+            <div class="deal-card">
+                <div class="deal-label">RFQ Quotted Date</div>
+                <div class="deal-info">{{item.DealStageDetails[2].ActionDate | date:'dd-MMM-yyyy'
+                    }}</div>
+            </div>
+            <div class="deal-card">
+                <div class="deal-label">Order under Finalization Date</div>
+                <div class="deal-info">{{item.DealStageDetails[3].ActionDate | date:'dd-MMM-yyyy'
+                    }}</div>
+            </div>
+
+
+
+              <div class="deal-card">
+                <div class="deal-label">Order under Finalized by Customer</div>
+                <div class="deal-info">{{item.DealStageDetails[4].ActionDate | date:'dd-MMM-yyyy'
+                    }}</div>
+            </div>
+            <div class="deal-card">
+                <div class="deal-label">RFQ Won Date</div>
+                <div class="deal-info" *ngIf="item.DealStageDetails?.[5]?.DealStage === 'RFQ Won'">
+                    {{item.DealStageDetails[5].ActionDate | date:'dd-MMM-yyyy'}}</div>
+            </div>
+            <div class="deal-card">
+                <div class="deal-label">RFQ Lost Date</div>
+                <div class="deal-info" *ngIf="item.DealStageDetails[5].DealStage=='RFQ Lost'">
+                    {{item.DealStageDetails[5].ActionDate | date:'dd-MMM-yyyy'
+                    }}</div>
+            </div>
+
+            <div class="deal-card">
+                <div class="deal-label">Lost Reason</div>
+                <div class="deal-info">{{item.LostReason}}</div>
+            </div>
+
+
+            <div class="deal-card">
+                <div class="deal-label">Deal Created Date</div>
+                <div class="deal-info">{{item.CreatedDateTime | date:'dd-MMM-yyyy'}}</div>
+            </div>
+
+            <div class="deal-card">
+                <div class="deal-label">Age</div>
+                <div class="deal-info">{{item.Age}}</div>
+            </div>
+               <div class="deal-card">
+                <div class="deal-label">Last Activity Date</div>
+                <div class="deal-info">{{item.CreatedDateTime | date:'dd-MMM-yyyy'}}</div>
+            </div>
+             <div class="deal-card">
+                <div class="deal-label">Remarks</div>
+                <div class="deal-info">{{item.RecentNote}}</div>
+            </div>
+
+        </div>
+
+
+    </div>
+
+
+
+  
+</div>
+
+<!-- Custom Prompt Modal -->
+<div class="custom-modal1" *ngIf="showPrompt">
+    <div class="modal-content1">
+        <h5>{{selectedStage?.DealStage}}</h5>
+
+
+
+        <form [formGroup]="dealStageForm" class="form-grid">
+
+            <div class="row" *ngIf="StatusUID==6">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label" style="display: flex;">Action Date</label>
+                    <input type="date" class="form-control" formControlName="ActionDate" placeholder="Enter Action Date"
+                        [ngClass]="{'is-invalid': dealStageForm.get('ActionDate')?.invalid && dealStageForm.get('ActionDate')?.touched}">
+                    <div class="invalid-feedback">
+                        Action Date is required
+                    </div>
+                </div>
+                <div class="col-md-6 mb-3" *ngIf="showDeal==true">
+                    <label class="form-label" style="display: flex;">RFQ Final Status</label>
+
+                    <select class="form-select" formControlName="RFQFinalStatus"
+                        (change)="RFQFinalStatusChange($event)">
+                        <option value="">-- Select RFQ Won/Lost Status --</option>
+                        <option *ngFor="let status of RFQWonStatus" [value]="status.RFQFinalStatus">
+                            {{ status.RFQFinalStatus }}
+                        </option>
+
+                    </select>
+                </div>
+
+
+
+                <div class="col-md-6 mb-3" *ngIf="showDeal==true">
+                    <label class="form-label" style="display: flex;">Lost Reason</label>
+
+
+                    <select class="form-select" formControlName="LostReason">
+                        <option value="">-- Select LostReason--</option>
+                        <option *ngFor="let status of getLossReasLookup" [value]="status.LostReasonUID">
+                            {{ status.LostReason }}
+                        </option>
+
+                    </select>
+                </div>
+            </div>
+            <div class="row" *ngIf="StatusUID!=6">
+                <div class="col-md-12 mb-3">
+                    <label class="form-label" style="display: flex;">Action Date</label>
+                    <input type="date" class="form-control" formControlName="ActionDate" placeholder="Enter Action Date"
+                        [ngClass]="{'is-invalid': dealStageForm.get('ActionDate')?.invalid && dealStageForm.get('ActionDate')?.touched}">
+                    <div class="invalid-feedback">
+                        Action Date is required
+                    </div>
+                </div>
+
+            </div>
+
+
+        </form>
+
+        <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" (click)="closePromptFalse()">Cancel</button>
+            <button type="button" class="btn btn-success" (click)="closePrompt(true)">Save</button>
+        </div>
+    </div>
+</div>
+
+
+<!-- add Deal Modal-starts -->
+<div class="modal fade" id="dealStageModal" tabindex="-1" aria-labelledby="myModalLabel" aria-hidden="true"
+    data-bs-backdrop="false">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content shadow-lg border-0 rounded-2">
+            <div class="modal-header bg-primary text-white rounded-top-2">
+                <h5 class="modal-title" id="myModalLabel">Add Deals</h5>
+                <button type="button" class="btn-close btn-close-white" (click)="closeProgrammatically()"></button>
+            </div>
+            <div class="modal-body">
+                <form [formGroup]="dealStageForm" class="form-grid">
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Action Date</label>
+                            <input type="date" class="form-control" formControlName="ActionDate"
+                                placeholder="Enter Action Date">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Lost Reason</label>
+                            <input type="text" class="form-control" formControlName="LostReason"
+                                placeholder="Enter Lost Reason">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">RFQ Final Status</label>
+                            <input type="text" class="form-control" formControlName="RFQFinalStatus"
+                                placeholder="Enter RFQ Final Status">
+                        </div>
+
+                    </div>
+
+
+                </form>
+
+
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary"
+                    (click)="closeProgrammatically()">Cancel</button>
+                <button type="button" class="btn btn-success" (click)="insertDeal()">Add</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- add Deal Modal-end -->

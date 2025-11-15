@@ -1,0 +1,119 @@
+<div class="page">
+    <div class="card">
+        <!-- <div class="brand">
+            <img src="assets/cacpl_logo.jpg" alt="Logo" />
+             <img src="assets/thumbnail_LogiSales.jpg"  alt="Logo" />
+         
+        </div> -->
+        <div class="image-container">
+            <img src="assets/cacpl_logo.jpg" alt="Logo" class="logo-main" />
+            <!-- <img src="assets/thumbnail_LogiSales.jpg" alt="Logo" class="logo-small" /> -->
+            <!-- <img src="assets/thumbnail_LogiSales-20.jpg" alt="Logo" class="logo-small" /> -->
+                 <span style="font-weight: 600;color: #052c65; padding-left: 0px;font-size: larger;">CRM</span>
+        </div>
+
+
+
+
+        <form [formGroup]="form" (ngSubmit)="loginFunction()" novalidate>
+            <div class="field">
+                <label style="font-weight: 700;color: #242491;">UserID</label>
+                <div class="password-wrap">
+                    <input type="text" placeholder="Enter User Details" formControlName="UserID"
+                        [class.invalid]="form.controls.UserID.touched && form.controls.UserID.invalid" />
+                </div>
+                <div class="text-danger small" *ngIf="form.controls.UserID.touched && form.controls.UserID.invalid">
+                    <small *ngIf="form.controls.UserID.errors?.['required']">UserID is required</small>
+                    <!-- <small *ngIf="form.controls.UserID.errors?.['minlength']">UserID must be at least 4
+                        characters</small>
+                    <small *ngIf="form.controls.UserID.errors?.['maxlength']">UserID cannot exceed 12 characters</small> -->
+                </div>
+
+
+            </div>
+            <!-- <div class="field">
+                <label>UserPassword</label>
+                <input type="text" placeholder="you@example.com" formControlName="UserPassword" />
+
+            </div> -->
+            <!-- <div class="field">
+                <label>Email</label>
+                <input type="email" placeholder="you@example.com" formControlName="email"
+                    [class.invalid]="form.controls.email.touched && form.controls.email.invalid" />
+
+            </div> -->
+
+            <div class="field">
+                <label style="font-weight: 700;color: #242491;">Password</label>
+                <div class="password-wrap">
+                    <input [type]="hide() ? 'password' : 'text'" placeholder="••••••••" formControlName="password"
+                        [class.invalid]="form.controls.password.touched && form.controls.password.invalid" />
+                    <button type="button" class="toggle" (click)="toggle()" aria-label="Toggle password visibility">
+                        {{ hide() ? 'Show' : 'Hide' }}
+                    </button>
+
+                </div>
+                <div class="text-danger small" *ngIf="form.controls.password.touched && form.controls.password.invalid">
+                    <small *ngIf="form.controls.password.errors?.['required']">Password is required</small>
+                    <!-- <small *ngIf="form.controls.UserID.errors?.['minlength']">UserID must be at least 4
+                        characters</small>
+                    <small *ngIf="form.controls.UserID.errors?.['maxlength']">UserID cannot exceed 12 characters</small> -->
+                </div>
+
+            </div>
+
+            <!-- <div class="meta">
+                <label class="checkbox">
+                    <input type="checkbox" formControlName="remember" />
+                    <span>Remember me</span>
+                </label>
+                <a routerLink="/forgot-password" class="link">Forgot password?</a>
+            </div> -->
+
+
+            <!-- <div class="divide">
+                <span>or</span>
+            </div> -->
+            <div class="mt-4">
+                <button type="button" class="oauth" (click)="loginFunction()">
+                    Login
+                </button>
+
+            </div>
+
+
+            <!-- <p class="signup" (click)="test()">
+                New here?
+                <a routerLink="/register" class="link">Create an account</a>
+            </p> -->
+        </form>
+      
+
+
+    </div>
+</div>
+
+
+<div *ngIf="loading1" class="spinner-overlay">
+    <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+    </div>
+</div>
+
+<!-- Toast container -->
+<div class="toast-container position-fixed top-0 end-0 p-3">
+  <div class="toast align-items-center text-white bg-success border-0" id="successToast" role="alert">
+    <div class="d-flex">
+      <div class="toast-body">{{ toastMessage }}</div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+  </div>
+
+  <div class="toast align-items-center text-white bg-danger border-0" id="errorToast" role="alert">
+    <div class="d-flex">
+      <div class="toast-body">{{ toastMessage }}</div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+  </div>
+</div>
+

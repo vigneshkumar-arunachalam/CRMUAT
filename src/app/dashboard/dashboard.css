@@ -1,0 +1,740 @@
+/* spinner css starts */
+
+.spinner-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.8);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+
+.spinner-border {
+  width: 3rem;
+  height: 3rem;
+}
+
+/* spinner css Ends */
+.table-container {
+  padding: 20px;
+  background: #f9fafc;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  overflow-x: auto;
+}
+
+/* Table */
+.modern-table {
+  width: 100%;
+  /* border-collapse: separate; */
+  /* border-spacing: 0; */
+  background: #fff;
+  /* border-radius: 12px; */
+  font-family: "Segoe UI", Roboto, sans-serif;
+  font-size: 10px;
+  overflow: hidden;
+  text-align: left;
+}
+
+/* Header */
+.modern-table thead {
+  /* background: linear-gradient(135deg, #06276e, #06276e); */
+  /* background: #C0C0C0;
+  color: black; */
+  /* background: var(--bs-gray-300); */
+  background: #dee2e6;
+  color: #052c65;
+}
+
+.modern-table thead th {
+  /* padding: 14px 16px; */
+  /* padding: 4px 6px; */
+  text-align: center;
+  /* font-weight: 600; */
+  /* letter-spacing: 0.5px; */
+  text-transform: capitalize;
+  white-space: nowrap;
+  font-size: 11px;
+
+  text-overflow: ellipsis;
+  overflow: hidden;
+  max-width: 90px;
+  cursor: pointer;
+}
+
+/* Rows */
+.modern-table tbody tr {
+  transition: background 0.2s ease-in-out;
+}
+
+.modern-table tbody tr:nth-child(even) {
+  /* background: #f3f4f6; */
+  background: #f5f5f5;
+}
+
+.modern-table tbody tr:hover {
+  background: #f7f7f7;
+}
+
+/* Cells */
+.modern-table td {
+  /* padding: 12px 16px; */
+  /* padding: 2px 2px; */
+  border-bottom: 1px solid #e5e7eb;
+  color: #374151;
+  vertical-align: top;
+  word-wrap: break-word;
+  /* allow wrapping */
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  max-width: 90px;
+}
+
+.modern-table td:hover {
+  white-space: normal;
+  word-wrap: break-word;
+  background: #eef6ff;
+  /* highlight */
+  z-index: 1;
+  position: relative;
+}
+
+.modern-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Make ng-select full width like Bootstrap */
+.ng-select {
+  width: 100% !important;
+  border: 1px solid #ccc;
+  font-size: 12px;
+  /* padding: 5px 0px; */
+  /* padding: 10px 12px; */
+  padding: 10px 0px;
+  border-radius: 8px;
+}
+
+::ng-deep .ng-dropdown-panel .ng-dropdown-panel-items .ng-option {
+  padding: 4px 4px !important;
+  /* box-shadow: 0 4px 16px #27313a66; */
+}
+
+::ng-deep .ng-dropdown-panel-items.scroll-host {
+  background: #ffffff !important;
+  box-shadow: 0 4px 16px #27313a66;
+  max-height: 300px !important;
+  overflow-y: auto !important;
+}
+
+::ng-deep .ng-dropdown-panel {
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15) !important;
+  border-radius: 0.375rem !important;
+}
+
+/* Container styling */
+.ng-select .ng-select-container {
+  min-height: 38px;
+  border: 1px solid #ced4da;
+  border-radius: 0.375rem;
+  /* rounded corners */
+  background-color: #fff;
+  box-shadow: none;
+  transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+  padding: 0.25rem 0.5rem;
+}
+
+/* Placeholder text */
+.ng-select .ng-placeholder {
+  color: #6c757d;
+  /* muted text */
+  font-size: 0.95rem;
+}
+
+/* Focused state (blue border like Bootstrap) */
+.ng-select.ng-select-focused .ng-select-container {
+  border-color: #86b7fe;
+  outline: 0;
+  box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+}
+
+/* Hover */
+.ng-select .ng-select-container:hover {
+  border-color: #86b7fe;
+}
+
+::ng-deep span.ng-clear-wrapper {
+  left: -25px !important;
+}
+
+/* Selected item text */
+.ng-select .ng-value {
+  font-size: 0.95rem;
+  color: #212529;
+  font-weight: 500;
+}
+
+/* Dropdown panel */
+.ng-select .ng-dropdown-panel {
+  border: 1px solid #ced4da;
+  border-radius: 0.375rem;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  margin-top: 2px;
+}
+
+/* Dropdown options */
+.ng-select .ng-option {
+  padding: 0.375rem 0.75rem;
+  font-size: 0.95rem;
+}
+
+.ng-select .ng-option:hover {
+  background-color: #f8f9fa;
+  color: #212529;
+}
+
+/* Selected option inside dropdown */
+.ng-select .ng-option-selected {
+  background-color: #e9ecef;
+  font-weight: 500;
+}
+
+/* Invalid (red border for required fields) */
+.ng-select.ng-invalid.ng-touched .ng-select-container {
+  border-color: #dc3545;
+}
+
+.ng-select.ng-invalid.ng-touched.ng-select-focused .ng-select-container {
+  box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+}
+
+/* Ensure ng-select dropdown stays above other form controls */
+.ng-select .ng-dropdown-panel {
+  position: relative !important;
+  z-index: 1050 !important;
+  /* higher than Bootstrap modals and inputs */
+  background: #fff;
+}
+
+.ng-dropdown-panel {
+  position: relative !important;
+  max-height: 250px;
+  /* prevent dropdown from being too tall */
+  overflow-y: auto;
+  /* make it scrollable */
+
+}
+
+::ng-deep .ng-dropdown-panel .ng-dropdown-panel-items .ng-option:hover {
+  background-color: #007bff !important;
+  /* Blue background */
+  color: #fff !important;
+  /* White text */
+  cursor: pointer;
+}
+
+/* .ng-dropdown-panel .ng-dropdown-panel-items {
+      max-height: 100px !important;
+       
+} */
+
+::ng-deep .ng-select .ng-select-container .ng-value {
+  /* padding-left: 8px; */
+}
+
+::ng-deep .ng-dropdown-panel .ng-dropdown-panel-items .ng-option {
+  padding-left: 12px !important;
+}
+
+::ng-deep .ng-select .ng-placeholder {
+  color: #6c757d;
+  /* display: none !important; */
+}
+
+::ng-deep .ng-select.ng-has-value .ng-placeholder {
+  display: none !important;
+}
+
+::ng-deep .ng-select.ng-select-single .ng-select-container .ng-value-container,
+.ng-select.ng-select-single .ng-select-container .ng-value-container .ng-value {
+  white-space: nowrap;
+  color: #264966;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+::ng-deep .ng-select .ng-option-marked,
+.ng-select .ng-option-selected {
+  background-color: #007bff !important;
+  /* Bootstrap blue */
+  color: #fff !important;
+  /* White text */
+}
+
+::ng-deep .ng-select.ng-select-single .ng-select-container .ng-value-container,
+.ng-select.ng-select-single .ng-select-container .ng-value-container .ng-value {
+  padding-left: 10px;
+  color: #264966;
+}
+
+
+.form-select {
+
+  font-size: 12px !important;
+  height: 40px !important;
+  border-radius: 8px;
+  color: #264966;
+}
+
+
+.dashboard {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+  padding: 8px;
+  /* padding: 10px 20px; */
+  color: #f7f7f7;
+  padding-top: 6px;
+
+}
+
+
+.carduuuu {
+  background: linear-gradient(135deg, #044383, #070d0e);
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  /* padding: 10px 20px; */
+  text-align: center;
+  transition: all 0.3s ease;
+  color: white
+}
+
+.card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+}
+
+.icon {
+  width: 30px;
+  height: 30px;
+  margin: 0 auto;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+
+  font-size: 18px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+}
+
+.details {
+  margin-top: 4px;
+}
+
+.title {
+  font-size: 12px;
+  font-weight: 400;
+  /* color: #333; */
+  color: white
+}
+
+.count {
+  font-size: 12px;
+  font-weight: bold;
+  /* color: #111; */
+  color: white
+}
+
+.circle-2 {
+  width: 60px;
+  height: 40px;
+  border-radius: 50px;
+  bottom: -30px;
+  left: -30px;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.circle-21 {
+  width: 60px;
+  height: 40px;
+  border-radius: 50px;
+
+  background: rgba(255, 255, 255, 0.18);
+}
+
+
+
+
+
+.table-container {
+  padding: 20px;
+  background: #f9fafc;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  overflow-x: auto;
+}
+
+/* Table */
+.modern-table {
+  width: 100%;
+  /* border-collapse: separate; */
+  /* border-spacing: 0; */
+  background: #fff;
+  /* border-radius: 12px; */
+  font-family: "Segoe UI", Roboto, sans-serif;
+  font-size: 10px;
+  overflow: hidden;
+  text-align: left;
+}
+
+/* Header */
+.modern-table thead {
+  /* background: linear-gradient(135deg, #06276e, #06276e); */
+  background: #dee2e6;
+  color: #052c65;
+}
+
+.modern-table thead th {
+  /* padding: 14px 16px; */
+  /* padding: 4px 6px; */
+  text-align: left;
+  /* font-weight: 600; */
+  /* letter-spacing: 0.5px; */
+  text-transform: capitalize;
+  white-space: nowrap;
+  font-size: 11px;
+}
+
+/* Rows */
+.modern-table tbody tr {
+  transition: background 0.2s ease-in-out;
+}
+
+.modern-table tbody tr:nth-child(even) {
+  /* background: #f3f4f6; */
+  background: #f5f5f5;
+}
+
+.modern-table tbody tr:hover {
+  background: #f7f7f7;
+}
+
+/* Cells */
+.modern-table td {
+  /* padding: 12px 16px; */
+  /* padding: 2px 2px; */
+  border-bottom: 1px solid #e5e7eb;
+  color: #374151;
+  vertical-align: top;
+  word-wrap: break-word;
+  /* allow wrapping */
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  max-width: 90px;
+}
+
+.modern-table td:hover {
+  white-space: normal;
+  word-wrap: break-word;
+  background: #eef6ff;
+  /* highlight */
+  z-index: 1;
+  position: relative;
+}
+
+.modern-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Email List */
+.email-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.email-list li {
+  margin-bottom: 4px;
+}
+
+
+
+
+.chart-container {
+  width: 100%;
+  height: 400px;
+}
+
+.funnel-chart {
+  width: 100%;
+  height: 350px;
+  background: #fff;
+  border-radius: 10px;
+  padding: 10px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+
+
+.card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  padding: 20px;
+  color: white;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+/* Bubble container */
+.card::before,
+.card::after {
+  content: "";
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background-repeat: no-repeat;
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.2) 0%, transparent 40%),
+    radial-gradient(circle at 80% 30%, rgba(255, 255, 255, 0.15) 0%, transparent 40%),
+    radial-gradient(circle at 50% 80%, rgba(255, 255, 255, 0.1) 0%, transparent 40%);
+  animation: bubbleMove 12s infinite linear;
+  z-index: 0;
+}
+
+/* Adds subtle depth by layering */
+.card::after {
+  animation-delay: -6s;
+  opacity: 0.7;
+}
+
+@keyframes bubbleMove {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+
+  50% {
+    transform: translate(-5%, -5%) rotate(180deg);
+  }
+
+  100% {
+    transform: translate(0, 0) rotate(360deg);
+  }
+}
+
+/* Content should stay on top of bubbles */
+.card>* {
+  position: relative;
+  z-index: 1;
+}
+
+
+
+
+#addDealModal .modal-dialog {
+  max-width: 95%;
+}
+
+
+.pagination {
+  margin-top: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.pagination-btn {
+  /* padding: 8px 16px; */
+  border: 1px solid #ccc;
+  background-color: #f9f9f9;
+  cursor: pointer;
+  border-radius: 4px;
+  height: 18px;
+  font-size: x-small;
+}
+
+.pagination-btn:disabled {
+  background-color: #e0e0e0;
+  cursor: not-allowed;
+}
+
+.pagination-info {
+  margin: 0 15px;
+  font-size: 11px;
+}
+
+.page-numbers {
+  display: flex;
+  gap: 5px;
+}
+
+.page-numbers button {
+  /* padding: 8px 12px; */
+  border: 1px solid #ccc;
+  background-color: #f9f9f9;
+  cursor: pointer;
+  border-radius: 4px;
+  height: 18px;
+  font-size: x-small;
+}
+
+.page-numbers button.active {
+  background-color: #007bff;
+  color: white;
+  border-color: #007bff;
+  height: 18px;
+  font-size: x-small;
+
+}
+
+.page-numbers button:hover:not(.active) {
+  background-color: #e0e0e0;
+}
+
+
+.no-records {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 250px;
+  color: #555;
+  font-size: 1.1rem;
+  font-weight: 500;
+  background: #f9fafc;
+  border: 1px dashed #ccc;
+  border-radius: 12px;
+  padding: 40px;
+  margin-top: 10px;
+}
+
+.no-records img {
+  max-width: 380px;
+  /* opacity: 0.8; */
+  margin-bottom: 15px;
+}
+
+.no-records p {
+  margin: 0;
+  color: #666;
+  font-size: 1rem;
+}
+
+
+
+
+
+
+/* -------------------------------------------------
+   Overall container – you can change the max width
+   ------------------------------------------------- */
+.funnel {
+  width: 650px;
+  max-width: 100%;
+  margin: 40px auto;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* -------------------------------------------------
+   Each row is full-width, centers its inner bar
+   ------------------------------------------------- */
+.stage-wrapper {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  margin-bottom: 6px;
+  cursor: pointer;
+}
+
+/* -------------------------------------------------
+   The actual bar
+   ------------------------------------------------- */
+.stage {
+  position: relative;
+  background: #a0d8ef;
+  color: #fff;
+  text-align: center;
+  line-height: 50px;
+  font-weight: bold;
+  transition: width 0.4s ease;
+  min-height: 25px;
+  max-width: 100%;
+}
+
+
+/* label inside the bar */
+.stage span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+}
+
+/* -------------------------------------------------
+   Exact colours from your screenshots
+   ------------------------------------------------- */
+.stage-1 {
+  background: #6610f2;
+}
+
+.stage-2 {
+  background: #e64404ff;
+}
+
+
+.stage-3 {
+  background: #190158;
+}
+
+.stage-4 {
+  background: rgb(172, 175, 10);
+}
+
+.stage-5 {
+  background: #231831ff;
+}
+
+.stage-6 {
+  background: #065c34;
+}
+
+.stage-7 {
+  background: #e07ed8;
+}
+
+/* -------------------------------------------------
+   Legend
+   ------------------------------------------------- */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 20px;
+  font-size: 0.9rem;
+  gap: 12px;
+  margin-left: 4px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  line-height: 2.5;
+  font-size: 12px;
+}
+
+.legend-color {
+  width: 16px;
+  height: 16px;
+  margin-right: 6px;
+  border-radius: 2px;
+  margin-left: 8px;
+}

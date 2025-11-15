@@ -1,0 +1,44 @@
+<div class="excel-container">
+  <h2>📊 Excel Import / Edit / Export with Row & Column Management</h2>
+
+  <!-- Upload -->
+  <input type="file" (change)="onFileChange($event)" accept=".xlsx,.xls" />
+
+  <!-- Row/Column Management Controls -->
+  <div *ngIf="importedData.length > 0" class="controls">
+    <button class="btn add-row" (click)="addRow()">➕ Add Row</button>
+
+    <div class="column-controls">
+      <input type="text" [(ngModel)]="newColumnName" placeholder="New Column Name" />
+      <button class="btn add-col" (click)="addColumn()">➕ Add Column</button>
+    </div>
+  </div>
+
+  <!-- Display Table -->
+  <div *ngIf="importedData.length > 0" class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th *ngFor="let head of headers">
+            {{ head }}
+            <button class="del-col" (click)="deleteColumn(head)">✖</button>
+          </th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let row of importedData; let rowIndex = index">
+          <td *ngFor="let head of headers">
+            <input [(ngModel)]="importedData[rowIndex][head]" class="cell-input" type="text" />
+          </td>
+          <td>
+            <button class="del-row" (click)="deleteRow(rowIndex)">🗑 Delete</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Export -->
+    <button class="export-btn" (click)="exportToExcel()">⬇ Export Updated Excel</button>
+  </div>
+</div>

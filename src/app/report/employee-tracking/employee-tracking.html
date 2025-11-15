@@ -1,0 +1,166 @@
+<div *ngIf="loading" class="spinner-overlay">
+  <div class="spinner-border text-primary" role="status">
+    <span class="visually-hidden">Loading...</span>
+  </div>
+</div>
+<div class="container_breadcrumbs">
+  <div class="header_breadcrumbs">
+
+    <div class="breadcrumbs"> <span style="color: #0e0e6e;font-weight: 500;">Reports</span> / Employee Tracking Report
+    </div>
+    <div class="search-container" style="display: none;">
+      <input type="search" placeholder="Search" style="line-height: 0;">
+    </div>
+  </div>
+</div>
+<div style="padding-left: 4px;padding-top: 4px;">
+  <form [formGroup]="showEmpTracking" class="form-grid">
+
+    <div class="row align-items-center">
+
+      <div class="col-md-3 mb-3">
+        <label class="form-label" style="font-weight: 500;color: darkblue;font-size: small;">Division</label>
+        <select class="form-control form-select-sm" formControlName="DivisionUID" (change)="onDivisionChange($event)">
+          <option value="">-- Select Division --</option>
+          <option *ngFor="let status of divisionResult" [value]="status.DivisionUID">
+            {{ status.DivisionName }}
+          </option>
+        </select>
+      </div>
+      <div class="col-md-3 mb-3">
+        <label class="form-label" style="font-weight: 500;color: darkblue;font-size: small;">Employee</label>
+
+        <ng-select formControlName="ResourceUID" [items]="employeeResult" (clear)="onClearResourceChange()"
+        class="form-select"  bindLabel="DisplayName" bindValue="ResourceCode" (change)="onResourceChange($event)">
+        </ng-select>
+      </div>
+
+
+      <div class="col-md-1 mb-3 mt-4">
+        <button type="button" class="btn btn-primary btn-sm mt-2" style="background-color: #283891;"
+          (click)="getDetails()">Apply </button>
+      </div>
+      <div class="col-md-1 mb-3 mt-4">
+        <button type="button" *ngIf="this.menuSummaryDownload==true" class="btn btn-primary btn-sm mt-2" style="background-color: #283891;"
+          (click)="exportToExcel()" title="Export">
+          Excel
+        </button>
+      </div>
+
+    </div>
+  </form>
+</div>
+
+<!-- <div class="table-container" *ngIf="sourceResultLength > 0">
+  <table class="modern-table">
+    <thead class="table-dark">
+      <tr>
+        <th class="p-1 text-primary">Division</th>
+        <th class="p-1 text-primary">Employee Name</th>
+        <th class="p-1 text-primary">Status</th>
+        <th class="p-1 text-primary">Visit Date</th>
+        <th class="p-1 text-primary">Customer Name</th>
+        <th class="p-1 text-primary">Check-In Time</th>
+        <th class="p-1 text-primary">Check-Out Time</th>
+        <th class="p-1 text-primary">Latitude</th>
+        <th class="p-1 text-primary">Longitude</th>
+        <th class="p-1 text-primary">Location Name</th>
+        <th class="p-1 text-primary">Address</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let contact of sourceResult" class="table-row">
+        <td class="p-1">{{ contact.Division }}</td>
+        <td class="p-1">{{ contact.EmployeeName }}</td>
+        <td class="p-1">
+          <span class="status-badge" [ngClass]="{
+            'status-active': contact.VisitStatus === 'Completed',
+            'status-pending': contact.VisitStatus === 'Pending',
+            'status-closed': contact.VisitStatus === 'Cancelled'
+          }">{{ contact.VisitStatus }}</span>
+        </td>
+        <td class="p-1">{{ contact.VisitDate | date:'mediumDate' }}</td>
+        <td class="p-1">{{ contact.CustomerName }}</td>
+        <td class="p-1">{{ contact.CheckInTime | date:'shortTime' }}</td>
+        <td class="p-1">{{ contact.CheckOutTime | date:'shortTime' }}</td>
+        <td class="p-1">{{ contact.Latitude | number:'1.6-6' }}</td>
+        <td class="p-1">{{ contact.Longitude | number:'1.6-6' }}</td>
+        <td class="p-1">{{ contact.LocationName }}</td>
+        <td class="p-1 text-break" [title]="contact.Address">{{ contact.Address }}</td>
+      </tr>
+    </tbody>
+  </table>
+ 
+</div> -->
+
+<div class="table-container" *ngIf="listResultLength > 0">
+  <table class="modern-table">
+    <thead>
+      <tr>
+        <th>Division</th>
+        <th>Employee Name</th>
+        <th>Status</th>
+
+        <th>Customer Name</th>
+        <th>In Time</th>
+
+
+        <th>Location Name</th>
+        <th>Address</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let contact of listResult" class="table-row">
+        <td>{{ contact.Division }}</td>
+        <td>{{ contact.EmployeeName }}</td>
+        <td>
+          <span class="status-badge" [ngClass]="{
+            'status-active': contact.VisitStatus === 'Customer Place',
+            'status-pending': contact.VisitStatus === 'Idle',
+            'status-closed': contact.VisitStatus === 'Cancelled'
+          }">{{ contact.VisitStatus }}</span>
+        </td>
+
+        <td>{{ contact.CustomerName }}</td>
+        <td>{{ contact.CheckInTime }}</td>
+
+
+        <td>{{ contact.LocationName }}</td>
+        <td class="text-break" [title]="contact.Address">{{ contact.Address }}</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="pagination" *ngIf="listResultLength > 0">
+    <button class="pagination-btn" [disabled]="currentPage === 1" (click)="onFirstPage()">
+      <<</button>
+        <button class="pagination-btn" [disabled]="currentPage === 1" (click)="onPreviousPage()">
+          <</button>
+            <span class="pagination-info">Page {{ currentPage }} of {{ totalPages }}</span>
+            <button class="pagination-btn" [disabled]="currentPage === totalPages" (click)="onNextPage()">></button>
+            <button class="pagination-btn" [disabled]="currentPage === totalPages" (click)="onLastPage()">>></button>
+            <div class="page-numbers">
+              <button *ngFor="let page of getPageNumbers()" [class.active]="page === currentPage"
+                (click)="goToPage(page)">{{
+                page }}</button>
+            </div>
+
+  </div>
+
+</div>  
+
+<!-- Toast container -->
+<div class="toast-container position-fixed top-0 end-0 p-3">
+  <div class="toast align-items-center text-white bg-success border-0" id="successToast" role="alert">
+    <div class="d-flex">
+      <div class="toast-body">{{ toastMessage }}</div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+  </div>
+
+  <div class="toast align-items-center text-white bg-danger border-0" id="errorToast" role="alert">
+    <div class="d-flex">
+      <div class="toast-body">{{ toastMessage }}</div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+  </div>
+</div>

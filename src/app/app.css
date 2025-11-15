@@ -1,0 +1,17 @@
+:host {
+      display: block;
+      height: 100vh;
+    }
+    .app-container {
+      display: flex;
+      height: 100%;
+      transition: margin-left 0.3s ease;
+    }
+    .app-container.collapsed .content {
+      margin-left: 60px; /* Collapsed sidebar width */
+    }
+    .app-container .content {
+      margin-left: 250px; /* Expanded sidebar width */
+      flex: 1;
+      overflow: auto;
+    }

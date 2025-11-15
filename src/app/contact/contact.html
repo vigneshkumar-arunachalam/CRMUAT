@@ -1,0 +1,856 @@
+<div *ngIf="loading" class="spinner-overlay">
+  <div class="spinner-border text-primary" role="status">
+    <span class="visually-hidden">Loading...</span>
+  </div>
+</div>
+
+<div class="container_breadcrumbs">
+  <div class="header_breadcrumbs">
+
+    <div class="breadcrumbs"> <span style="color: #0e0e6e;font-weight: 500;">Master</span> / Contact</div>
+    <div class="search-container" style="display: none;">
+      <input type="search" placeholder="Search" style="line-height: 0;" (search)="onSearchClear($event)"
+        (keyup)="Search($event)" (mouseleave)="Search($event)">
+    </div>
+  </div>
+</div>
+
+<div class="mt-2">
+  <form [formGroup]="listContactForm" class="form-grid">
+    <div class="row col-lg-12" style="padding-left: 4px;">
+      <div class="col-lg-6">
+        <ng-select formControlName="contUID" [items]="ContactLookupList" class="form-select" (keyup)="onKeyUp($event)"
+          (keyup.enter)="onContactChangesInput()" (clear)="onClearSelection()" bindLabel="ContactPersonName"
+          bindValue="ContactUID" (change)="ListContactChanges($event)">
+        </ng-select>
+      </div>
+      <div class="row col-lg-6">
+
+        <div class="col-lg-2">
+          <button class="btn btn-add-corporate" (click)="applyList()" title="Apply Filter">
+            Apply
+          </button>
+        </div>
+        <div class="col-lg-2" *ngIf="this.menuSummaryDownload==true">
+          <button class="btn btn-add-corporate" (click)="exportToExcel()" title="Export Contact">
+            Export
+          </button>
+        </div>
+        <div class="col-lg-2" *ngIf="this.menuSummaryAdd==true">
+          <button class="btn btn-add-corporate" (click)="openProgrammatically()" title="Add Contact">
+            <i class="fas fa-plus"></i> Add
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </form>
+
+
+
+</div>
+
+<!-- Toast container -->
+<div class="toast-container position-fixed top-0 end-0 p-3">
+  <div class="toast align-items-center text-white bg-success border-0" id="successToast" role="alert">
+    <div class="d-flex">
+      <div class="toast-body">{{ toastMessage }}</div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+  </div>
+
+  <div class="toast align-items-center text-white bg-danger border-0" id="errorToast" role="alert">
+    <div class="d-flex">
+      <div class="toast-body">{{ toastMessage }}</div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+  </div>
+</div>
+
+
+<!-- add contact from Modal-starts -->
+<div class="modal fade" id="contactModal" tabindex="-1" aria-labelledby="myModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-right modal-dialog-centered modal-lg">
+    <div class="modal-content shadow-lg border-0 rounded-2">
+      <div class="modal-header rounded-top-2">
+        <h5 class="modal-title" id="myModalLabel"><span style="color: #264966;font-size:14px">Add Contacts</span></h5>
+        <button type="button" class="btn-close btn-close-red" (click)="closeProgrammatically()"></button>
+
+      </div>
+
+
+      <div class="modal-body">
+        <form [formGroup]="customerForm" class="form-grid" (ngSubmit)="insertAddContact()">
+
+          <div class="mb-3">
+            <label class="form-label" style="font-weight: 500;color:#264966">Account Name <span
+                class="mandatoryFields">*</span></label>
+            <div formArrayName="AccountDetail">
+              <div *ngFor="let c of getAccountArray(customerForm).controls; let i = index; trackBy: trackByIndex"
+                [formGroupName]="i" class="mb-2 border p-2 rounded">
+                <div class="d-flex gap-2">
+
+
+                  <ng-select formControlName="CustomerUID" [items]="getAccountLookupList" bindLabel="CustomerName"
+                    bindValue="CustomerUID" class="custom-ngselect" (change)="onInsertCustomerChange($event)"
+                    [clearable]="true" [searchable]="true"
+                    [ngClass]="{'is-invalid': c.get('CustomerUID')?.invalid && (c.get('CustomerUID')?.touched || submitted)}">
+                  </ng-select>
+
+
+
+                  <button type="button" class="btn btn-outline-primary btn-sm"
+                    *ngIf="i === getAccountArray(customerForm).length - 1" (click)="addAccount(customerForm)">+</button>
+
+                  <button type="button" class="btn btn-outline-danger btn-sm"
+                    *ngIf="getAccountArray(customerForm).length > 1" (click)="removeAccount(customerForm,i)">-</button>
+                </div>
+                <div *ngIf="c.get('CustomerUID')?.invalid && (c.get('CustomerUID')?.touched || submitted)"
+                  class="text-danger small">
+                  Account is required
+                </div>
+
+
+              </div>
+            </div>
+          </div>
+
+          <!-- Name -->
+          <div class="row col-lg-12">
+
+
+            <div class="mb-3 col-lg-6">
+              <label class="form-label" style="font-weight: 500;color:#264966">Contact Person Name <span
+                  class="mandatoryFields">*</span></label>
+              <input type="text" class="form-control" formControlName="ContactPersonName"
+                placeholder="Enter Contact Person Name" [ngClass]="{
+             'is-invalid': customerForm.get('ContactPersonName')?.invalid && 
+                           (customerForm.get('ContactPersonName')?.touched || submitted)
+           }">
+              <div class="invalid-feedback"
+                *ngIf="customerForm.get('ContactPersonName')?.invalid && (customerForm.get('ContactPersonName')?.touched || submitted)">
+                Customer Person Name is required
+              </div>
+            </div>
+            <div class="mb-3 col-lg-6">
+              <label class="form-label" style="font-weight: 500;color:#264966">Designation <span
+                  class="mandatoryFields">*</span></label>
+              <select class="form-select" formControlName="DesignationUID"
+                [ngClass]="{'is-invalid': customerForm.get('DesignationUID')?.invalid && customerForm.get('DesignationUID')?.touched}">
+                <option value="">-- Select Designation --</option>
+                <option *ngFor="let status of DesignationLookupList" [value]="status.DesignationUID">
+                  {{ status.Designation }}
+                </option>
+
+              </select>
+
+              <div class="invalid-feedback"
+                *ngIf="customerForm.get('DesignationUID')?.invalid && (customerForm.get('DesignationUID')?.touched || submitted)">
+                Desgination is required
+              </div>
+            </div>
+
+          </div>
+
+
+          <!-- Addresses -->
+
+
+
+          <div class="mt-2">
+            <div formArrayName="AddressJson">
+              <div *ngFor="let c of getAddressArray(customerForm).controls; let i = index; trackBy: trackByIndex"
+                [formGroupName]="i" class="mb-3 border p-3 rounded">
+
+                <!-- Address Title + Inline Add/Remove -->
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <label class="form-label mb-0 fw-semibold" style="font-weight: 500;color:#264966">
+                    Address <span class="mandatoryFields">*</span>
+                  </label>
+                  <div>
+                    <button type="button" class="btn btn-sm btn-outline-primary me-1"
+                      *ngIf="i === getAddressArray(customerForm).length - 1" (click)="addAddress(customerForm)">
+                      <i class="bi bi-plus"></i> +
+                    </button>
+
+                    <button type="button" class="btn btn-sm btn-outline-danger"
+                      *ngIf="getAddressArray(customerForm).length > 1" (click)="removeAddress(customerForm,i)">
+                      <i class="bi bi-dash"></i> -
+                    </button>
+                  </div>
+                </div>
+
+
+                <!-- Address Fields -->
+                <div class="row g-2">
+                  <div class="col-lg-6">
+                    <input type="text" class="form-control" formControlName="AddressLine1" placeholder="Address Line 1"
+                      [ngClass]="{'is-invalid': c.get('AddressLine1')?.invalid && (c.get('AddressLine1')?.touched || submitted)}">
+                    <div *ngIf="c.get('AddressLine1')?.invalid && (c.get('AddressLine1')?.touched || submitted)"
+                      class="text-danger small">
+                      AddressLine1?
+                    </div>
+                  </div>
+
+                  <div class="col-lg-6">
+                    <input type="text" class="form-control" formControlName="AddressLine2" placeholder="Address Line 2"
+                      [ngClass]="{'is-invalid': c.get('AddressLine2')?.invalid && (c.get('AddressLine2')?.touched || submitted)}">
+                    <div *ngIf="c.get('AddressLine2')?.invalid && (c.get('AddressLine2')?.touched || submitted)"
+                      class="text-danger small">
+                      AddressLine2?
+                    </div>
+                    <input type="hidden" formControlName="CountryUID">
+                    <input type="hidden" formControlName="StateUID">
+                  </div>
+                  <!-- <div class="col-lg-6">
+
+                    <select class="form-select" formControlName="City"
+                      [ngClass]="{'is-invalid': c.get('City')?.invalid && (c.get('City')?.touched || submitted)}">
+                      <option value="" disabled>Select City</option>
+                      <option *ngFor="let status of getCityLookList" [value]="status.City">
+                        {{ status.City }}
+                      </option>
+                    </select>
+                    <div *ngIf="c.get('City')?.invalid && (c.get('City')?.touched || submitted)"
+                      class="text-danger small">
+                      City?
+                    </div>
+                  </div> -->
+                  <div class="col-lg-6">
+
+                    <ng-select formControlName="City" [items]="getCityLookList" bindLabel="City" bindValue="City"
+                      class="form-select">
+                    </ng-select>
+
+                  </div>
+                  <div class="col-lg-6">
+
+                    <ng-select formControlName="State" [items]="getStateLookList" bindLabel="State" bindValue="State"
+                      class="form-select">
+                    </ng-select>
+
+                  </div>
+                  <div class="col-lg-6">
+
+                    <select class="form-select" formControlName="Country"
+                      [ngClass]="{'is-invalid': c.get('Country')?.invalid && (c.get('Country')?.touched || submitted)}">
+                      <option value="" disabled>Select Country</option>
+                      <option *ngFor="let status of getCountryLookList" [value]="status.Country">
+                        {{ status.Country }}
+                      </option>
+
+                    </select>
+                    <div *ngIf="c.get('Country')?.invalid && (c.get('Country')?.touched || submitted)"
+                      class="text-danger small">
+                      Country?
+                    </div>
+                  </div>
+                  <div class="col-lg-6">
+                    <input type="text" class="form-control" formControlName="PinCode" placeholder="Pin Code"
+                      [ngClass]="{'is-invalid': c.get('PinCode')?.invalid && (c.get('PinCode')?.touched || submitted)}">
+                    <div *ngIf="c.get('PinCode')?.invalid && (c.get('PinCode')?.touched || submitted)"
+                      class="text-danger small">
+                      PinCode?
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Contact -->
+          <div class="mt-2">
+            <div formArrayName="ContactJson">
+              <div *ngFor="let c of getContactArray(customerForm).controls; let i = index; trackBy: trackByIndex"
+                [formGroupName]="i" class="mb-3 border p-3 rounded">
+
+                <!-- Contact Title + Inline Add/Remove -->
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <label class="form-label mb-0 fw-semibold" style="font-weight: 500;color:#264966">
+                    Contact <span class="mandatoryFields">*</span>
+                  </label>
+                  <div>
+                    <button type="button" class="btn btn-sm btn-outline-primary me-1"
+                      *ngIf="i === getContactArray(customerForm).length - 1" (click)="addContact(customerForm)">
+                      <i class="bi bi-plus"></i> +
+                    </button>
+
+                    <button type="button" class="btn btn-sm btn-outline-danger"
+                      *ngIf="getContactArray(customerForm).length > 1" (click)="removeContact(customerForm,i)">
+                      <i class="bi bi-dash"></i> -
+                    </button>
+                  </div>
+                </div>
+
+
+                <!-- Contact Fields -->
+                <div class="row g-2">
+                  <div class="col-lg-6">
+
+                    <select class="form-select" formControlName="ContactType"
+                      [ngClass]="{'is-invalid': c.get('ContactType')?.invalid && (c.get('ContactType')?.touched || submitted)}">
+                      <option value="" disabled>Select ContactType</option>
+                      <option *ngFor="let status of ContactTypeList" [value]="status.ContactType">
+                        {{ status.ContactType }}
+                      </option>
+
+                    </select>
+                    <div *ngIf="c.get('ContactType')?.invalid && (c.get('ContactType')?.touched || submitted)"
+                      class="text-danger small">
+                      Contact Type is required
+                    </div>
+                  </div>
+
+                  <div class="col-lg-6">
+                    <input type="text" class="form-control" formControlName="ContactValue" placeholder="Contact Value"
+                      [ngClass]="{'is-invalid': c.get('ContactValue')?.invalid && (c.get('ContactValue')?.touched || submitted)}">
+                    <div *ngIf="c.get('ContactValue')?.invalid && (c.get('ContactValue')?.touched || submitted)"
+                      class="text-danger small">
+                      Contact Value is required
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Email -->
+          <div class="mb-3">
+            <label class="form-label" style="font-weight: 500;color:#264966">Email <span
+                class="mandatoryFields">*</span></label>
+            <div formArrayName="EMailJson">
+              <div *ngFor="let c of getEmailArray(customerForm).controls; let i = index; trackBy: trackByIndex"
+                [formGroupName]="i" class="mb-2">
+                <div class="d-flex gap-2">
+                  <input type="email" class="form-control" [ngClass]="{
+              'is-invalid': c.get('EMailID')?.touched || submitted && c.get('EMailID')?.invalid
+            }" formControlName="EMailID" placeholder="Add email" />
+
+
+
+                  <button type="button" class="btn btn-outline-primary btn-sm"
+                    *ngIf="i === getEmailArray(customerForm).length - 1" (click)="addEmail(customerForm)">+</button>
+
+                  <button type="button" class="btn btn-outline-danger btn-sm"
+                    *ngIf="getEmailArray(customerForm).length > 1" (click)="removeEmail(customerForm,i)">-</button>
+                </div>
+                <div *ngIf="c.get('EMailID')?.invalid && (c.get('EMailID')?.touched || submitted)"
+                  class="text-danger small">
+                  Email is required
+                </div>
+
+                <!-- Error messages -->
+                <div class="text-danger mt-1" *ngIf="c.get('EMailID')?.touched && c.get('EMailID')?.invalid">
+
+                  <div *ngIf="c.get('EMailID')?.errors?.['email']">Invalid email format.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label" style="font-weight: 500;color:#264966">Medium</label>
+              <input type="text" class="form-control" formControlName="Medium" placeholder="Enter Medium">
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label class="form-label" style="font-weight: 500;color:#264966">Facebook (Username)</label>
+              <input type="text" class="form-control" formControlName="Facebook"
+                placeholder="Enter Facebook (Username)">
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label" style="font-weight: 500;color:#264966">Twitter (Username)</label>
+              <input type="datetime" class="form-control" formControlName="Twitter"
+                placeholder="Enter Twitter (Username)">
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label" style="font-weight: 500;color:#264966">LinkedIn (Username)</label>
+              <input type="text" class="form-control" formControlName="LinkedIn"
+                placeholder="Enter LinkedIn (Username)">
+            </div>
+          </div>
+          <div class="row">
+
+
+
+            <div class="col-md-6 mb-3">
+              <label class="form-label" style="font-weight: 500;color:#264966">Source <span
+                  class="mandatoryFields">*</span> </label>
+
+              <select class="form-select" formControlName="SourceUID"
+                [ngClass]="{'is-invalid': customerForm.get('SourceUID')?.invalid && customerForm.get('SourceUID')?.touched}">
+                <option value="">-- Select Source --</option>
+                <option *ngFor="let status of sourceResult" [value]="status.SourceUID">
+                  {{ status.SourceDescription }}
+                </option>
+
+              </select>
+              <div class="invalid-feedback">
+                Source is required
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label" style="font-weight: 500;color:#264966">Contact Owner <span
+                  class="mandatoryFields">*</span> </label>
+
+              <select class="form-select" formControlName="ContactOwnerUID"
+                [ngClass]="{'is-invalid': customerForm.get('ContactOwnerUID')?.invalid && customerForm.get('ContactOwnerUID')?.touched}">
+                <option value="">-- Select ContactOwner --</option>
+                <option *ngFor="let status of ContactOwnerLookupList" [value]="status.ResourceUID">
+                  {{ status.ResourceName }}
+                </option>
+
+              </select>
+              <div class="invalid-feedback">
+                ContactOwner is required
+              </div>
+            </div>
+            <div class="col-md-6 mb-3 d-flex align-items-center">
+              <label class="form-label me-2" style="font-weight: 500;color:#264966">IsActive</label>
+              <input type="checkbox" formControlName="IsActive">
+            </div>
+          </div>
+
+
+
+        </form>
+
+      </div>
+      <div class="modal-footer">
+
+        <button type="button" class="btn btn-outline-secondary" (click)="closeProgrammatically()">Cancel</button>
+        <button type="submit" class="btn btn-success" (click)="insertAddContact()">Add</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- add contact Modal-end -->
+
+<!-- edit contact Modal-starts -->
+<div class="modal fade" id="contactEditModal" tabindex="-1" aria-labelledby="myModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-right modal-dialog-centered modal-lg">
+    <div class="modal-content shadow-lg border-0 rounded-2">
+      <div class="modal-header rounded-top-2">
+        <h5 class="modal-title" id="myModalLabel"><span style="color: #264966;;font-size:14px">Update Contacts</span>
+        </h5>
+        <button type="button" class="btn-close btn-close-red" (click)="closeProgrammatically()"></button>
+
+      </div>
+
+
+      <div class="modal-body">
+        <form [formGroup]="customerUpdateForm" class="form-grid">
+
+          <!-- Name -->
+
+          <div class="mb-3">
+            <label class="form-label" style="font-weight: 500;color:#264966">Account Name <span
+                class="mandatoryFields">*</span></label>
+            <div formArrayName="AccountDetail">
+              <div *ngFor="let c of getAccountArray(customerUpdateForm).controls; let i = index; trackBy: trackByIndex"
+                [formGroupName]="i" class="mb-2 border p-2 rounded">
+                <div class="d-flex gap-2">
+
+
+                  <ng-select formControlName="CustomerUID" [items]="getAccountLookupList" bindLabel="CustomerName"
+                    bindValue="CustomerUID"
+                    [ngClass]="{'is-invalid': c.get('CustomerUID')?.invalid && (c.get('CustomerUID')?.touched || submitted)}">
+                  </ng-select>
+
+
+
+                  <button type="button" class="btn btn-outline-primary btn-sm"
+                    *ngIf="i === getAccountArray(customerUpdateForm).length - 1"
+                    (click)="addAccount(customerUpdateForm)">+</button>
+
+                  <button type="button" class="btn btn-outline-danger btn-sm"
+                    *ngIf="getAccountArray(customerUpdateForm).length > 1"
+                    (click)="removeAccount(customerUpdateForm,i)">-</button>
+                </div>
+                <div *ngIf="c.get('CustomerUID')?.invalid && (c.get('CustomerUID')?.touched || submitted)"
+                  class="text-danger small">
+                  Account is required
+                </div>
+
+
+              </div>
+            </div>
+          </div>
+
+          <div class="row col-lg-12">
+
+
+            <div class="mb-3 col-lg-6">
+              <label class="form-label" style="font-weight: 500;color:#264966">Contact Person Name <span
+                  class="mandatoryFields">*</span></label>
+              <input type="text" class="form-control" formControlName="ContactPersonName"
+                placeholder="Enter Contact Person Name">
+            </div>
+            <div class="mb-3 col-lg-4" style="display: none;">
+              <label class="form-label" style="font-weight: 500;color:#264966">ContactUID</label>
+              <input type="hidden" class="form-control" formControlName="ContactUID"
+                placeholder="Enter Contact Person Name">
+            </div>
+            <div class="mb-3 col-lg-6">
+              <label class="form-label" style="font-weight: 500;color:#264966">Designation <span
+                  class="mandatoryFields">*</span></label>
+
+              <select class="form-select" formControlName="DesignationUID">
+                <option value="">-- Select Designation --</option>
+                <option *ngFor="let status of DesignationLookupList" [value]="status.DesignationUID">
+                  {{ status.Designation }}
+                </option>
+
+              </select>
+            </div>
+
+          </div>
+
+
+          <!-- Addresses -->
+          <div class="mt-2">
+            <div formArrayName="AddressJson">
+              <div *ngFor="let c of getAddressArray(customerUpdateForm).controls; let i = index; trackBy: trackByIndex"
+                [formGroupName]="i" class="mb-3 border p-3 rounded">
+
+                <!-- Address Title + Inline Add/Remove -->
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <label class="form-label mb-0 fw-semibold" style="font-weight: 500;color:#264966">
+                    Address <span class="mandatoryFields">*</span>
+                  </label>
+                  <div>
+                    <button type="button" class="btn btn-sm btn-outline-primary me-1"
+                      *ngIf="i === getAddressArray(customerUpdateForm).length - 1"
+                      (click)="addAddress(customerUpdateForm)">
+                      <i class="bi bi-plus"></i> +
+                    </button>
+
+                    <button type="button" class="btn btn-sm btn-outline-danger"
+                      *ngIf="getAddressArray(customerUpdateForm).length > 1"
+                      (click)="removeAddress(customerUpdateForm,i)">
+                      <i class="bi bi-dash"></i> -
+                    </button>
+                  </div>
+                </div>
+
+
+                <!-- Address Fields -->
+                <div class="row g-2">
+                  <div class="col-lg-6">
+                    <input type="text" class="form-control" formControlName="AddressLine1" placeholder="Address Line 1"
+                      [ngClass]="{'is-invalid': c.get('AddressLine1')?.invalid && (c.get('AddressLine1')?.touched || submitted)}">
+                    <div *ngIf="c.get('AddressLine1')?.invalid && (c.get('AddressLine1')?.touched || submitted)"
+                      class="text-danger small">
+                      AddressLine1?
+                    </div>
+                  </div>
+
+                  <div class="col-lg-6">
+                    <input type="text" class="form-control" formControlName="AddressLine2" placeholder="Address Line 2"
+                      [ngClass]="{'is-invalid': c.get('AddressLine2')?.invalid && (c.get('AddressLine2')?.touched || submitted)}">
+                    <div *ngIf="c.get('AddressLine2')?.invalid && (c.get('AddressLine2')?.touched || submitted)"
+                      class="text-danger small">
+                      AddressLine2?
+                    </div>
+                  </div>
+                  <div class="col-lg-6">
+                    <ng-select formControlName="City" [items]="getCityLookList" bindLabel="City" bindValue="City"
+                      class="form-select">
+                    </ng-select>
+
+                  </div>
+                  <div class="col-lg-6">
+
+                   <ng-select formControlName="State" [items]="getStateLookList" bindLabel="State" bindValue="State"
+                      class="form-select">
+                    </ng-select>
+
+                  </div>
+                  <div class="col-lg-6">
+
+                    <select class="form-select" formControlName="Country"
+                      [ngClass]="{'is-invalid': c.get('Country')?.invalid && (c.get('Country')?.touched || submitted)}">
+                      <option value="" disabled>Select Country</option>
+                      <option *ngFor="let status of getCountryLookList" [value]="status.Country">
+                        {{ status.Country }}
+                      </option>
+
+                    </select>
+                    <div *ngIf="c.get('Country')?.invalid && (c.get('Country')?.touched || submitted)"
+                      class="text-danger small">
+                      Country?
+                    </div>
+                  </div>
+                  <div class="col-lg-6">
+                    <input type="text" class="form-control" formControlName="PinCode" placeholder="Pin Code"
+                      [ngClass]="{'is-invalid': c.get('PinCode')?.invalid && (c.get('PinCode')?.touched || submitted)}">
+                    <div *ngIf="c.get('PinCode')?.invalid && (c.get('PinCode')?.touched || submitted)"
+                      class="text-danger small">
+                      PinCode?
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="mt-2">
+            <div formArrayName="ContactJson">
+              <div *ngFor="let c of getContactArray(customerUpdateForm).controls; let i = index; trackBy: trackByIndex"
+                [formGroupName]="i" class="mb-3 border p-3 rounded">
+
+                <!-- Contact Title + Inline Add/Remove -->
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <label class="form-label mb-0 fw-semibold" style="font-weight: 500;color:#264966">
+                    Contact <span class="mandatoryFields">*</span>
+                  </label>
+                  <div>
+                    <button type="button" class="btn btn-sm btn-outline-primary me-1"
+                      *ngIf="i === getContactArray(customerUpdateForm).length - 1"
+                      (click)="addContact(customerUpdateForm)">
+                      <i class="bi bi-plus"></i> +
+                    </button>
+
+                    <button type="button" class="btn btn-sm btn-outline-danger"
+                      *ngIf="getContactArray(customerUpdateForm).length > 1"
+                      (click)="removeContact(customerUpdateForm,i)">
+                      <i class="bi bi-dash"></i> -
+                    </button>
+                  </div>
+                </div>
+
+
+                <!-- Contact Fields -->
+                <div class="row g-2">
+                  <div class="col-lg-6">
+
+                    <select class="form-select" formControlName="ContactType"
+                      [ngClass]="{'is-invalid': c.get('ContactType')?.invalid && (c.get('ContactType')?.touched || submitted)}">
+                      <option value="" disabled>Select ContactType</option>
+                      <option *ngFor="let status of ContactTypeList" [value]="status.ContactType">
+                        {{ status.ContactType }}
+                      </option>
+
+                    </select>
+                    <div *ngIf="c.get('ContactType')?.invalid && (c.get('ContactType')?.touched || submitted)"
+                      class="text-danger small">
+                      Contact Type is required
+                    </div>
+                  </div>
+
+                  <div class="col-lg-6">
+                    <input type="text" class="form-control" formControlName="ContactValue" placeholder="Contact Value"
+                      [ngClass]="{'is-invalid': c.get('ContactValue')?.invalid && (c.get('ContactValue')?.touched || submitted)}">
+                    <div *ngIf="c.get('ContactValue')?.invalid && (c.get('ContactValue')?.touched || submitted)"
+                      class="text-danger small">
+                      Contact Value is required
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Email -->
+          <div class="mb-3">
+            <label class="form-label" style="font-weight: 500;color:#264966">Email <span
+                class="mandatoryFields">*</span></label>
+            <div formArrayName="EMailJson">
+              <div *ngFor="let c of getEmailArray(customerUpdateForm).controls; let i = index; trackBy: trackByIndex"
+                [formGroupName]="i" class="mb-2">
+                <div class="d-flex gap-2">
+                  <input type="email" class="form-control" [ngClass]="{
+              'is-invalid': c.get('EMailID')?.touched || submitted && c.get('EMailID')?.invalid
+            }" formControlName="EMailID" placeholder="Add email" />
+
+
+
+                  <button type="button" class="btn btn-outline-primary btn-sm"
+                    *ngIf="i === getEmailArray(customerUpdateForm).length - 1"
+                    (click)="addEmail(customerUpdateForm)">+</button>
+
+                  <button type="button" class="btn btn-outline-danger btn-sm"
+                    *ngIf="getEmailArray(customerUpdateForm).length > 1"
+                    (click)="removeEmail(customerUpdateForm,i)">-</button>
+                </div>
+                <div *ngIf="c.get('EMailID')?.invalid && (c.get('EMailID')?.touched || submitted)"
+                  class="text-danger small">
+                  Email is required
+                </div>
+
+                <!-- Error messages -->
+                <div class="text-danger mt-1" *ngIf="c.get('EMailID')?.touched && c.get('EMailID')?.invalid">
+
+                  <div *ngIf="c.get('EMailID')?.errors?.['email']">Invalid email format.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+
+
+
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label" style="font-weight: 500;color:#264966">Medium</label>
+              <input type="text" class="form-control" formControlName="Medium" placeholder="Enter Medium">
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label class="form-label" style="font-weight: 500;color:#264966">Facebook (Username)</label>
+              <input type="text" class="form-control" formControlName="Facebook"
+                placeholder="Enter Facebook (Username)">
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label" style="font-weight: 500;color:#264966">Twitter (Username)</label>
+              <input type="datetime" class="form-control" formControlName="Twitter"
+                placeholder="Enter Twitter (Username)">
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label" style="font-weight: 500;color:#264966">LinkedIn (Username)</label>
+              <input type="text" class="form-control" formControlName="LinkedIn"
+                placeholder="Enter LinkedIn (Username)">
+            </div>
+          </div>
+
+          <div class="row">
+
+
+            <div class="col-md-6 mb-3">
+              <label class="form-label" style="font-weight: 500;color:#264966">Source <span
+                  class="mandatoryFields">*</span></label>
+
+              <select class="form-select" formControlName="SourceUID"
+                [ngClass]="{'is-invalid': customerUpdateForm.get('SourceUID')?.invalid && customerUpdateForm.get('SourceUID')?.touched}">
+                <option value="">-- Select Source --</option>
+                <option *ngFor="let status of sourceResult" [value]="status.SourceUID">
+                  {{ status.SourceDescription }}
+                </option>
+
+              </select>
+              <div class="invalid-feedback">
+                Source is required
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label" style="font-weight: 500;color:#264966">Contact Owner <span
+                  class="mandatoryFields">*</span></label>
+
+              <select class="form-select" formControlName="ContactOwnerUID"
+                [ngClass]="{'is-invalid': customerUpdateForm.get('ContactOwnerUID')?.invalid && customerUpdateForm.get('ContactOwnerUID')?.touched}">
+                <option value="">-- Select ContactOwner --</option>
+                <option *ngFor="let status of ContactOwnerLookupList" [value]="status.ResourceUID">
+                  {{ status.ResourceName }}
+                </option>
+
+              </select>
+              <div class="invalid-feedback">
+                ContactOwner is required
+              </div>
+            </div>
+
+          </div>
+          <div class="col-md-6 mb-3 d-flex align-items-center">
+            <label class="form-label me-2" style="font-weight: 500;color:#264966">IsActive</label>
+            <input type="checkbox" formControlName="IsActive">
+          </div>
+        </form>
+
+
+      </div>
+      <div class="modal-footer">
+
+        <button type="button" class="btn btn-outline-secondary" (click)="closeProgrammatically()">Cancel</button>
+        <button type="button" class="btn btn-success" (click)="updateContact()">Update</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- edit contact Modal-end -->
+
+<div class="table-container">
+  <table class="modern-table" *ngIf="listResultLength> 0; else noRecords">
+    <thead>
+      <tr>
+
+
+
+
+        <th>Contact_Person </th>
+        <th>Account_Name</th>
+
+        <th>Address_Line1</th>
+        <th>Address_Line2</th>
+        <th>City</th>
+        <th>State</th>
+
+        <th>Contact_Number</th>
+        <th>Email</th>
+
+        <th style="text-align: center!important;">
+          Action
+        </th>
+
+
+
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let contact of listResult">
+
+
+
+        <td>{{ contact.ContactPersonName }}</td>
+        <td>{{ contact.AccountDetail[0].CustomerName }}</td>
+
+        <td>{{ contact.AddressJson[0].AddressLine1 }}</td>
+        <td>{{ contact.AddressJson[0].AddressLine2 }}</td>
+        <td>{{ contact.AddressJson[0].City }}</td>
+        <td>{{ contact.AddressJson[0].State }}</td>
+
+        <td style="text-align: right;">{{ contact.ContactJson[0].ContactValue }}</td>
+        <td>{{ contact.EMailJson[0].EMailID }}</td>
+
+        <td class="edit-cell" *ngIf="this.menuSummaryEdit==true" (click)="editContact(contact.ContactUID)"
+          title="Edit Contact" style="cursor: pointer; text-align: center!important;">
+
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+            class="feather feather-edit">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+          </svg>
+        </td>
+
+
+
+
+      </tr>
+
+
+    </tbody>
+  </table>
+  <ng-template #noRecords>
+    <div class="no-records">
+      <img src="assets/NoRecordsFound.jpg" alt="No Records Found">
+      <p>No records found</p>
+    </div>
+  </ng-template>
+  <div class="pagination" *ngIf="listResultLength> 0">
+    <button class="pagination-btn" [disabled]="currentPage === 1" (click)="onFirstPage()"><<</button>
+        <button class="pagination-btn" [disabled]="currentPage === 1" (click)="onPreviousPage()"><</button>
+            <span class="pagination-info">Page {{ currentPage }} of {{ totalPages }}</span>
+            <button class="pagination-btn" [disabled]="currentPage === totalPages" (click)="onNextPage()">></button>
+            <button class="pagination-btn" [disabled]="currentPage === totalPages" (click)="onLastPage()">>></button>
+            <div class="page-numbers">
+              <button *ngFor="let page of getPageNumbers()" [class.active]="page === currentPage"
+                (click)="goToPage(page)">{{ page }}</button>
+            </div>
+  </div>
+</div>

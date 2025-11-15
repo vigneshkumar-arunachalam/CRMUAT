@@ -1,0 +1,176 @@
+<div class="container_breadcrumbs">
+    <div class="header_breadcrumbs">
+   
+        <div class="breadcrumbs">   <span style="color: #0e0e6e;font-weight: 500;">Activities</span> / Travel Log</div>
+        <div class="search-container" style="display: none;">
+            <input type="search" placeholder="Search" style="line-height: 0;">
+        </div>
+    </div>
+</div>
+<form [formGroup]="customerVisitInOutForm" class="container py-4">
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <!-- Left: Logo -->
+  <div class="brand" style="height: 28px;">
+    <img src="assets/cacpl_logo.jpg" alt="Logo" style="height: 50px; width: 120px;" />
+  </div>
+
+ 
+
+  <!-- Right: Logout Button -->
+  <div  class="mt-1">
+    <button type="button" class="btn btn-outline-danger btn-sm" (click)="logout()">
+      Logout
+    </button>
+  </div>
+</div>
+
+
+
+  <div class="row g-3 mt-3">
+
+    <!-- <span style="font-weight: 700;color: #1c0c99;text-align: center;">Travel Log</span> -->
+
+    <div class="col-12 mb-3">
+      <label class="form-label fw-bold">Visited By</label>
+
+      <label class="form-label fw-bold" style="padding-left: 8px;color:chocolate">{{ this.EmployeeDetails}}</label>
+      <!-- <input type="text" class="form-control shadow-sm" formControlName="VisitedByECode"
+      (keyup)="visitedBy($event.target.value)" placeholder="Enter Employee Code"> -->
+    </div>
+
+
+    <div class="col-12 mb-3" style="display: none;">
+      <label class="form-label fw-bold">Visit Date</label>
+      <input type="date" class="form-control shadow-sm" formControlName="VisitDate">
+    </div>
+    <div class="col-12 mb-3">
+      <div class="form-check">
+        <input type="checkbox" class="form-check-input" formControlName="IsAdhocCustomer" id="adhocCheck"
+          (change)="CustomerField1($event)">
+        <label class="form-check-label fw-bold" for="adhocCheck">Adhoc Customer</label>
+      </div>
+    </div>
+    <!-- <div class="col-12 mb-3">
+      <label class="form-label fw-bold">Customer</label>
+      <select class="form-select shadow-sm" formControlName="CustomerUID">
+        <option value="0">-- Select Customer --</option>
+        <option *ngFor="let status of getAccountLookupList" [value]="status.CustomerUID">
+          {{ status.CustomerName }}
+        </option>
+      </select>
+    </div> -->
+    <div class="col-12 mb-3" *ngIf="this.customerFlag == false">
+      <label class="form-label fw-bold">Customer</label>
+
+      <ng-select [items]="getAccountLookupList" bindLabel="CustomerName" bindValue="CustomerUID"
+        formControlName="CustomerUID" [searchable]="true" class="shadow-sm">
+        <ng-option [value]="0" disabled>-- Select Customer --</ng-option>
+      </ng-select>
+    </div>
+
+
+
+
+    <div class="col-12 mb-4" *ngIf="this.customerFlag == true">
+      <label class="form-label fw-bold">Customer Name</label>
+      <input type="text" class="form-control shadow-sm" formControlName="CustomerName"
+        placeholder="Enter Customer Detail">
+      <input type="hidden" class="form-control shadow-sm" formControlName="Latitude">
+      <input type="hidden" class="form-control shadow-sm" formControlName="Longitude">
+      <input type="hidden" class="form-control shadow-sm" formControlName="LocationName">
+      <input type="hidden" class="form-control shadow-sm" formControlName="Address">
+      <input type="hidden" class="form-control shadow-sm" formControlName="CheckInTime">
+      <input type="hidden" class="form-control shadow-sm" formControlName="CheckOutTime">
+      <input type="hidden" class="form-control shadow-sm" formControlName="CustomerVisitLogUID">
+
+
+    </div>
+
+
+    <div class="col-12 d-flex flex-column flex-sm-row justify-content-start gap-3 mt-3">
+      <button type="button" class="btn btn-success px-4 shadow-sm" (click)=" getLocation('checkin')"
+        [disabled]="loadingCheckIn">
+        <i class="bx bx-log-in"></i> Check-In
+      </button>
+
+      <button type="button" class="btn btn-danger px-4 shadow-sm" (click)=" getLocation('checkout')"
+        [disabled]="loadingCheckOut">
+        <i class="bx bx-log-out"></i> Check-Out
+      </button>
+    </div>
+    <div>
+      <span *ngIf="checkInTime" class="fw-bold text-primary">
+        <label class="form-label fw-bold" style="color: olivedrab;">Last Check-In Time :</label> {{ checkInTime
+        }}{{"-"}}
+        {{ LocationnName }}
+      </span>
+    </div>
+
+
+
+
+  </div>
+  <!-- Toast container -->
+  <div class="toast-container position-fixed top-0 end-0 p-3">
+    <div class="toast align-items-center text-white bg-success border-0" id="successToast" role="alert">
+      <div class="d-flex">
+        <div class="toast-body">{{ toastMessage }}</div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+      </div>
+    </div>
+
+    <div class="toast align-items-center text-white bg-danger border-0" id="errorToast" role="alert">
+      <div class="d-flex">
+        <div class="toast-body">{{ toastMessage }}</div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+      </div>
+    </div>
+  </div>
+  <div *ngIf="loading" class="spinner-overlay">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+  </div>
+  <h6>Travel Log Details</h6>
+  <div class="table-responsive mt-4" *ngIf="CustomerRecentVisitDataLength>0">
+    <table class="table table-bordered table-striped " style="font-size: 12px!important;">
+
+      <thead style="background-color: lightgrey!important;color:black!important">
+
+        <tr style="font-size: 14px!important;color: #1c0c99!important;text-align: center!important;">
+
+          <th scope="col">CustomerName</th>
+          <th scope="col">VisitDate</th>
+          <th scope="col">Location</th>
+          <th scope="col">CheckIn</th>
+          <th scope="col">CheckOut</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of CustomerRecentVisitData">
+
+          <!-- <td>{{item.CustomerName}}</td>
+          <td>{{item.VisitDate | date:'yyyy-MM-dd'}}</td>
+          <td>{{item.LocationName}}</td>
+          <td>{{item.CheckInTime | date:'shortTime'}}</td> 
+          <td>{{item.CheckOutTime | date:'shortTime'}}</td>-->
+
+          <td>{{item.CustomerName}}</td>
+          <td>{{item.VisitDate }}</td>
+          <td>{{item.LocationName}}</td>
+          <td>{{item.CheckInTime }}</td>
+          <td>{{item.CheckOutTime }}</td>
+        </tr>
+
+
+      </tbody>
+    </table>
+  </div>
+  <!-- <div>
+    <span>Address-{{this.displayName}}</span>
+    <br>
+    <span>Name-{{this.locationName}}</span>
+
+  </div> -->
+</form>

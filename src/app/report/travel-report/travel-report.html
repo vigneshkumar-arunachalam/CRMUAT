@@ -1,0 +1,114 @@
+<div *ngIf="loading" class="spinner-overlay">
+  <div class="spinner-border text-primary" role="status">
+    <span class="visually-hidden">Loading...</span>
+  </div>
+</div>
+<div class="container_breadcrumbs">
+    <div class="header_breadcrumbs">
+
+        <div class="breadcrumbs"> <span style="color: #0e0e6e;font-weight: 500;">Reports</span> / Travel Report</div>
+        <div class="search-container" style="display: none;">
+            <input type="search" placeholder="Search" style="line-height: 0;">
+        </div>
+    </div>
+</div>
+<div style="padding-left: 4px;">
+    <form [formGroup]="showEmpTracking" class="form-grid">
+        <div class="row align-items-center">
+
+            <div class="col-md-3 mb-3">
+                <label class="form-label" style="font-weight: 500;color: darkblue;font-size: small;">Division</label>
+                <select class="form-control" formControlName="DivisionUID" (change)="onDivisionChange($event)">
+                    <option value="">-- Select Division --</option>
+                    <option *ngFor="let status of divisionResult" [value]="status.DivisionUID">
+                        {{ status.DivisionName }}
+                    </option>
+                </select>
+            </div>
+            <div class="col-md-3 mb-3">
+                <label class="form-label" style="font-weight: 500;color: darkblue;font-size: small;">Employee</label>
+                <ng-select formControlName="ResourceUID" [items]="employeeResult" (clear)="onClearResourceChange()"
+                class="form-select"    bindLabel="DisplayName" bindValue="ResourceCode" (change)="onResourceChange($event)">
+                </ng-select>
+            </div>
+
+            <div class="col-md-2 mb-3">
+                <label class="form-label" style="font-weight: 500;color: darkblue;font-size: small;">From</label>
+                <input type="date" class="form-control" formControlName="VisitDate_From">
+            </div>
+            <div class="col-md-2 mb-3">
+                <label class="form-label" style="font-weight: 500;color: darkblue;font-size: small;">To</label>
+                <input type="date" class="form-control" formControlName="VisitDate_To">
+            </div>
+
+
+            <div class="col-md-1 mb-3 mt-4">
+                <button type="button" class="btn btn-primary btn-sm mt-2" style="background-color: #283891;"
+                    (click)="getTravelReportDetails()">Apply </button>
+            </div>
+
+            <div class="col-md-1 mb-3 mt-4">
+                <button type="button" *ngIf="this.menuSummaryDownload==true" class="btn btn-primary btn-sm mt-2"
+                    style="background-color: #283891;" (click)="exportToExcel()" title="Export">
+                    Excel
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+
+<div class="table-container" *ngIf="listResultLength > 0">
+    <table class="modern-table">
+        <thead>
+            <tr>
+
+                <th>Visited_By</th>
+                <th>Visit_Date</th>
+                <th>Customer_Name</th>
+                <th>Check-In_Time</th>
+                <th>Latitude-In</th>
+                <th>Longitude-In</th>
+
+                <th>Location-In</th>
+                <th>Latitude-Out</th>
+                <th>Longitude-Out</th>
+                <th>Check-OutTime</th>
+                <th>Location-Out</th>
+
+            </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let contact of listResult" class="table-row">
+                <td>{{ contact.VisitedBy }}</td>
+                <td>{{ contact.VisitDate | date :'dd-MM-yyyy' }}</td>
+                <td>{{ contact.CustomerName }}</td>
+                <td>{{ contact.CheckInTime | date: 'dd-MM-yyyy, h:mm a' }}</td>
+                <td style="text-align: center;">{{ contact.Latitude }}</td>
+                <td>{{ contact.Longitude }}</td>
+
+                <td class="text-break" [title]="contact.LocationName">{{ contact.LocationName }}</td>
+                <td>{{ contact.Latitude_Out }}</td>
+                <td>{{ contact.Longitude_Out }}</td>
+                <td>{{ contact.CheckOutTime | date: 'dd-MM-yyyy, h:mm a' }}</td>
+                <td class="text-break" [title]="contact.LocationName_Out">{{ contact.LocationName_Out }}</td>
+            </tr>
+        </tbody>
+    </table>
+    <div class="pagination" *ngIf="listResultLength>0">
+        <button class="pagination-btn" [disabled]="currentPage === 1" (click)="onFirstPage()">
+            <<</button>
+                <button class="pagination-btn" [disabled]="currentPage === 1" (click)="onPreviousPage()">
+                    <</button>
+                        <span class="pagination-info">Page {{ currentPage }} of {{ totalPages }}</span>
+                        <button class="pagination-btn" [disabled]="currentPage === totalPages"
+                            (click)="onNextPage()">></button>
+                        <button class="pagination-btn" [disabled]="currentPage === totalPages"
+                            (click)="onLastPage()">>></button>
+                        <div class="page-numbers">
+                            <button *ngFor="let page of getPageNumbers()" [class.active]="page === currentPage"
+                                (click)="goToPage(page)">{{ page }}</button>
+                        </div>
+    </div>
+
+</div>

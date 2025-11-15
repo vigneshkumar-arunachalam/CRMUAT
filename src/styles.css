@@ -1,0 +1,96 @@
+.menu {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.menu li {
+  position: relative;
+}
+
+.menu a,
+.menu .menu-parent {
+  display: flex;
+  align-items: center;
+  padding: 10px 15px;
+  text-decoration: none;
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+.menu a:hover,
+.menu .menu-parent:hover {
+  background: #34495e;
+  color: #1abc9c; /* hover highlight */
+}
+
+.menu li.active > a,
+.menu li.active > .menu-parent {
+  background: #1abc9c;
+  color: #fff;
+}
+
+.submenu {
+  list-style: none;
+  padding-left: 25px;
+  background: #2c3e50;
+}
+
+.submenu li a {
+  padding: 8px 15px;
+  font-size: 14px;
+  color: #ccc;
+}
+
+.submenu li a:hover {
+  background: #1abc9c;
+  color: #fff;
+}
+
+.arrow {
+  margin-left: auto;
+  transition: transform 0.3s;
+}
+
+.arrow.open {
+  transform: rotate(90deg);
+}
+
+
+
+
+
+
+
+
+
+.bg-gradient-purple {
+  background: linear-gradient(135deg, #f65c97 0%, #7db621 100%);
+}
+.bg-gradient-blue {
+  background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%);
+}
+.bg-gradient-orange {
+  background: linear-gradient(135deg, #f97316 0%, #c2410c 100%);
+}
+.bg-gradient-green {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+}
+.bg-gradient-pink {
+  background: linear-gradient(135deg, #ec4899 0%, #be185d 100%);
+}
+.bg-gradient-indigo {
+  background: linear-gradient(135deg, #6366f1 0%, #4338ca 100%);
+}
+.bg-gradient-teal {
+  background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%);
+}
+.bg-gradient-red {
+  background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+}
+
+
+
+
+

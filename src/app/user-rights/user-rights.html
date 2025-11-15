@@ -1,0 +1,84 @@
+<div class="container_breadcrumbs">
+    <div class="header_breadcrumbs">
+
+        <div class="breadcrumbs"> <span style="color: #0e0e6e;font-weight: 500;">Master</span> / User Rights
+            </div>
+        <div class="search-container" style="display: none;">
+            <input type="search" placeholder="Search" style="line-height: 0;">
+        </div>
+    </div>
+</div>
+<div style="padding-left: 4px;padding-top: 4px;">
+    <form [formGroup]="showEmpTracking" class="form-grid">
+
+        <div class="row align-items-center">
+
+
+            <div class="col-md-3 mb-3">
+                <label class="form-label" style="font-weight: 500;color: darkblue;font-size: small;">User</label>
+
+                <ng-select formControlName="ResourceUID" [items]="employeeResult" class="form-select" (clear)="onClearResourceChange()"
+                    bindLabel="DisplayName" bindValue="ResourceCode" (change)="onResourceChange($event)">
+                </ng-select>
+            </div>
+            <div class="col-md-1 mb-3 mt-4">
+                <button type="button" class="btn btn-primary btn-sm mt-2" style="background-color: #283891;"
+                    (click)="getUserRightsDetails()">Apply </button>
+            </div>
+             <div class="col-md-1 mb-3 mt-4">
+                <button type="button" class="btn btn-primary btn-sm mt-2" style="background-color: #283891;"
+                    (click)="savePermissions()">Update </button>
+            </div>
+        </div>
+        <div class="table-container" *ngIf="menuPermissions.controls.length > 0">
+            <table class="modern-table">
+                <thead>
+                    <tr>
+                        <th>Menu Details</th>
+                        <th>Enable</th>
+                        <th>Visible</th>
+                        <th>Add</th>
+                        <th>Edit</th>
+                        <th>Delete</th>
+                          <th>Upload</th>
+                        <th>Download</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <ng-container formArrayName="menuPermissions">
+                        <ng-container *ngFor="let menu of menuPermissionControls; let i = index" [formGroupName]="i">
+                            <!-- Main menu row -->
+                            <tr>
+                                <td class="menu-name">{{ menu.value.MenuName }}</td>
+                                <td><input type="checkbox" formControlName="IsEnable"  /></td>
+                                <td><input type="checkbox" formControlName="IsVisible" /></td>
+                                <td><input type="checkbox" formControlName="IsAdd" /></td>
+                                <td><input type="checkbox" formControlName="IsEdit" /></td>
+                                <td><input type="checkbox" formControlName="IsDelete" /></td>
+                                  <td><input type="checkbox" formControlName="IsUpload" /></td>
+                                <td><input type="checkbox" formControlName="IsDownload" /></td>
+                            </tr>
+                            <!-- Submenu rows -->
+                            <ng-container *ngIf="getSubMenuControls(menu).controls.length > 0"
+                                formArrayName="SubMenuList">
+                                <tr *ngFor="let sub of getSubMenuControls(menu).controls; let j = index"
+                                    [formGroupName]="j">
+                                    <td class="submenu-name">&nbsp;&nbsp; {{ sub.value.MenuName }}</td>
+                                    <td><input type="checkbox" formControlName="IsEnable"  /></td>
+                                    <td><input type="checkbox" formControlName="IsVisible" /></td>
+                                    <td><input type="checkbox" formControlName="IsAdd" /></td>
+                                    <td><input type="checkbox" formControlName="IsEdit" /></td>
+                                    <td><input type="checkbox" formControlName="IsDelete"  /></td>
+                                      <td><input type="checkbox" formControlName="IsUpload"  /></td>
+                                    <td><input type="checkbox" formControlName="IsDownload" /></td>
+                                </tr>
+                            </ng-container>
+                        </ng-container>
+                    </ng-container>
+                </tbody>
+            </table>
+        </div>
+    </form>
+
+
+</div>
